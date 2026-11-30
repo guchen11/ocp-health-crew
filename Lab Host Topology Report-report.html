@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Host Topology Report - cloud35</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --text: #e4e7ed;
+    --muted: #9aa3b2;
+    --accent: #4f8ff7;
+    --border: #2a3040;
+    --header-bg: #1a1f2e;
+    --ok: #3ecf8e;
+    --warn: #f0b429;
+    --fail: #f07178;
+    --code-bg: #161b26;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+    color: var(--accent);
+  }
+  header .meta { color: var(--muted); font-size: 0.92rem; }
+  h2 {
+    margin-top: 28px;
+    font-size: 1.15rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .summary {
+    background: var(--header-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 20px;
+    font-size: 0.9rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th { background: var(--header-bg); color: var(--accent); }
+  tr:hover td { background: rgba(79, 143, 247, 0.06); }
+  .ok { color: var(--ok); }
+  .fail { color: var(--fail); }
+  .warn { color: var(--warn); }
+  code, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+  }
+  footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  a { color: var(--accent); }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lab Host Topology Report</h1>
+    <div class="meta">Session: Lab Host Topology Report &middot; 2026-11-30 &middot; cloud35 (OpenShift)</div>
+  </header>
+
+  <section class="summary">
+    <strong>Executive summary.</strong>
+    QUADS ALIAS allocation <span class="mono">cloud35</span> (RDU3 perfscale) has 10 bare-metal hosts:
+    4&times; PowerEdge R740xd and 6&times; PowerEdge R760. SSH inventory succeeded on 9/10 hosts;
+    <span class="mono">aa37-h05-000-r740xd</span> rejects root password auth (BMC reports Power On / Health OK).
+    Full markdown deliverable:
+    <span class="mono">/home/fedora/lab-reports/lab-topology-cloud35.md</span>.
+  </section>
+
+  <h2>Allocation</h2>
+  <table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Lab family</td><td>rdu3_perfscale (ALIAS)</td></tr>
+    <tr><td>Cloud</td><td>cloud35</td></tr>
+    <tr><td>Purpose</td><td>OpenShift</td></tr>
+    <tr><td>Domain</td><td class="mono">rdu3.labs.perfscale.redhat.com</td></tr>
+    <tr><td>Assignment</td><td><a href="https://wiki.rdu3.labs.perfscale.redhat.com/assignments/#cloud35">wiki assignments #cloud35</a></td></tr>
+    <tr><td>Host count</td><td>10 (email) / 10 (Foreman)</td></tr>
+    <tr><td>Cluster state</td><td>pre-deploy</td></tr>
+    <tr><td>Reachable</td><td><span class="ok">9/10</span> SSH; 1 BMC-only</td></tr>
+  </table>
+
+  <h2>Reachability</h2>
+  <table>
+    <tr><th>Status</th><th>Hosts</th></tr>
+    <tr><td class="ok">SSH OK</td><td class="mono">aa37-h01, aa37-h03, aa37-h07, ee37-h12, ff37-h06, ff37-h08, ff37-h10, ff37-h12, ff37-h14</td></tr>
+    <tr><td class="fail">SSH FAIL</td><td class="mono">aa37-h05-000-r740xd</td> (port 22 open; auth denied; BMC On)</td></tr>
+  </table>
+
+  <h2>Profiles</h2>
+  <table>
+    <tr><th>Profile</th><th>CPU</th><th>Threads</th><th>RAM</th><th>Boot</th><th>Capacity</th><th>Count</th></tr>
+    <tr><td>R740xd-A</td><td>2x Xeon Gold 6230</td><td>80</td><td>~187 GiB</td><td>446.6G PERC</td><td>4x 1.5T P4610</td><td>4</td></tr>
+    <tr><td>R760-A</td><td>2x Xeon Gold 6430</td><td>128</td><td>~502 GiB</td><td>447.1G BOSS-N1</td><td>4x 1.5T DC NVMe</td><td>6</td></tr>
+  </table>
+
+  <h2>Capacity rollup</h2>
+  <table>
+    <tr><th>Metric</th><th>Total</th></tr>
+    <tr><td>CPU threads</td><td>1,088 (4&times;80 + 6&times;128)</td></tr>
+    <tr><td>RAM</td><td>~3.67 TiB</td></tr>
+    <tr><td>Capacity NVMe</td><td>40 drives &times; 1.5T (~60 TB raw)</td></tr>
+  </table>
+
+  <h2>Notable findings</h2>
+  <ul>
+    <li><span class="fail">aa37-h05</span> SSH auth denied; hardware confirmed via Redfish (same R740xd-A layout).</li>
+    <li class="warn">BIOS skew: aa37-h07 on 2.28.1 vs 2.29.2 on other R740xd.</li>
+    <li>R760 capacity disk model string differs (ISE on ee37-h12 vs CD8 on ff37-h*).</li>
+    <li>Wiki ocpinventory JSON returned HTTP 401; host list from Foreman API <span class="mono">owner=cloud35</span>.</li>
+  </ul>
+
+  <h2>Artifacts</h2>
+  <pre>Markdown: /home/fedora/lab-reports/lab-topology-cloud35.md
+Raw SSH:  /home/fedora/lab-reports/lab-topo-raw/
+Inventory:/home/fedora/lab-reports/cloud35_ocpinventory.json
+Registered: Topology Report - cloud35 (report_type=topology)
+Credentials: saved for cloud35 auto-fill</pre>
+
+  <h2>Next step</h2>
+  <p>Run Lab Deployment Planner for role split and usage model.</p>
+
+  <footer>
+    Generated 2026-11-30 for session <strong>Lab Host Topology Report</strong>.
+    Passwords omitted from this report.
+  </footer>
+</div>
+</body>
+</html>
