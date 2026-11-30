@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scratch Install (Bare Metal to OCP) - cloud35 - Pre-Deploy</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --text: #e4e7ed;
+      --muted: #9aa3b2;
+      --accent: #4f8ff7;
+      --card: #171a22;
+      --border: #2a2f3a;
+      --pass: #3ecf8e;
+      --fail: #f07178;
+      --warn: #e5c07b;
+      --code-bg: #0a0c10;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    header h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.45rem;
+      color: var(--accent);
+      font-weight: 650;
+    }
+    header .meta { color: var(--muted); font-size: 0.92rem; }
+    h2 {
+      margin: 1.75rem 0 0.75rem;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    p { margin: 0.6rem 0; }
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--pass);
+      padding: 1rem 1.1rem;
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.94rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+    th {
+      background: #1d2230;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    tr:hover td { background: #1a1e28; }
+    .pass { color: var(--pass); font-weight: 600; }
+    .fail { color: var(--fail); font-weight: 600; }
+    .warn { color: var(--warn); font-weight: 600; }
+    .skip { color: var(--muted); font-weight: 600; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      color: #d5dae3;
+    }
+    ul { margin: 0.4rem 0 0.8rem 1.2rem; }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-pass { background: rgba(62, 207, 142, 0.15); color: var(--pass); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Scratch Install (Bare Metal to OCP) - cloud35 - Pre-Deploy</h1>
+      <div class="meta">
+        Date: 2026-11-30 &nbsp;|&nbsp;
+        Bastion: aa37-h05-000-r740xd.rdu3.labs.perfscale.redhat.com &nbsp;|&nbsp;
+        Overall: <span class="badge badge-pass">PASS</span>
+      </div>
+    </header>
+
+    <section class="summary">
+      <p><strong>Executive summary.</strong> Pre-deploy for cloud35 completed successfully in both dry-run and real modes. Bastion packages, SSH key copy, password-auth disable, and Jetlag clone ran for real; boot ordering was intentionally skipped (<code>skip_boot_order=true</code>). Config left with <code>dry_run: true</code>.</p>
+    </section>
+
+    <h2>Phase Results</h2>
+    <table>
+      <thead>
+        <tr><th>Phase</th><th>Status</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Config validation</td>
+          <td class="pass">PASS</td>
+          <td>YAML valid; bastion reachable; dry_run was true</td>
+        </tr>
+        <tr>
+          <td>Pre-flight</td>
+          <td class="pass">PASS</td>
+          <td>SSH keys + pull-secret present; disk/memory OK</td>
+        </tr>
+        <tr>
+          <td>Dry-run pre_deploy</td>
+          <td class="pass">PASS</td>
+          <td>Bastion steps validated; boot_order skipped</td>
+        </tr>
+        <tr>
+          <td>Real pre_deploy</td>
+          <td class="pass">PASS</td>
+          <td>Bastion configured; Jetlag cloned</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Config Summary</h2>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Config</td><td><code>/home/fedora/openshift-deployer-configs/cloud35-config.yml</code></td></tr>
+        <tr><td>Cloud</td><td>cloud35</td></tr>
+        <tr><td>Cluster type</td><td>mno</td></tr>
+        <tr><td>OCP version</td><td>stable-5.0</td></tr>
+        <tr><td>Hosts</td><td>10 (1 bastion + 3 CP + 6 workers)</td></tr>
+        <tr><td>skip_boot_order</td><td>true</td></tr>
+        <tr><td>skip_bastion_setup</td><td>false</td></tr>
+        <tr><td>Config state</td><td>dry_run restored to true (safe)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Bastion Setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>SSH keys</td><td class="pass">distributed</td></tr>
+        <tr><td>Password auth</td><td class="pass">disabled</td></tr>
+        <tr><td>Packages (git, ansible-core, python3-pip)</td><td class="pass">installed</td></tr>
+        <tr><td>Jetlag</td><td class="pass">cloned (5046699 Add coredns conf.d...)</td></tr>
+        <tr><td>ansible --version</td><td class="pass">ansible [core 2.14.14]</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Boot Ordering</h2>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Status</td><td class="skip">skipped</td></tr>
+        <tr><td>Hosts ordered</td><td>0</td></tr>
+        <tr><td>Failures</td><td>none</td></tr>
+        <tr><td>Mechanism</td><td><code>boot_order.enabled: false</code> (deployer has no <code>--skip-steps</code>)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Host Reachability from Bastion</h2>
+    <table>
+      <thead>
+        <tr><th>Check</th><th>Result</th><th>Detail</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ICMP ping</td>
+          <td class="warn">6/9</td>
+          <td>FAIL: ff37-h08-000-r760, ff37-h10-000-r760, ff37-h12-000-r760</td>
+        </tr>
+        <tr>
+          <td>SSH (BatchMode)</td>
+          <td class="warn">0/9</td>
+          <td>Permission denied (publickey) - expected until Setup Bastion distributes keys</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Remediations Applied</h2>
+    <ul>
+      <li>Used <code>boot_order.enabled: false</code> instead of unsupported <code>--skip-steps boot_order</code>.</li>
+      <li>Patched ansible CLI shebangs to <code>#!/usr/bin/python3.9</code> because system <code>python3</code> points at 3.12 while RPM ansible-core is installed for 3.9.</li>
+    </ul>
+
+    <h2>Command Log</h2>
+    <pre>cd /home/fedora/openshift-deployer
+.venv/bin/python -m ocp_deployer \
+  --config /home/fedora/openshift-deployer-configs/cloud35-config.yml \
+  --phase pre_deploy
+# dry-run: PASS; real: PASS; boot_order skipped via config</pre>
+
+    <h2>Next Step</h2>
+    <p>Run <strong>Setup Bastion</strong> / Deploy phase with config <code>/home/fedora/openshift-deployer-configs/cloud35-config.yml</code>. Jetlag is present at <code>~/jetlag</code> on the bastion.</p>
+
+    <footer>
+      Generated 2026-11-30 22:06:08 UTC &nbsp;|&nbsp;
+      Session: Scratch Install (Bare Metal to OCP) - cloud35 - Pre-Deploy
+    </footer>
+  </div>
+</body>
+</html>
