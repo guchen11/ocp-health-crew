@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNV-89065 Full Results - 500 VMs (Cirros containerDisk)</title>
+<style>
+  :root { --blue: #1a73e8; --blue-light: #e8f0fe; --blue-dark: #174ea6; --green: #1e8e3e; --green-light: #e6f4ea; --red: #d93025; --gray: #5f6368; --gray-light: #f8f9fa; --border: #dadce0; --amber: #f9ab00; --amber-light: #fef7e0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Google Sans', 'Segoe UI', Roboto, sans-serif; color: #202124; background: #fff; line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  h1 { color: var(--blue-dark); font-size: 28px; margin-bottom: 4px; }
+  .subtitle { color: var(--gray); font-size: 15px; margin-bottom: 24px; }
+  .status-box { background: var(--blue-light); border-left: 4px solid var(--blue); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; }
+  .status-box .label { font-weight: 600; color: var(--blue-dark); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .status-box .value { font-size: 22px; font-weight: 700; color: var(--blue); margin-top: 2px; }
+  .takeaway-box { background: var(--green-light); border-left: 4px solid var(--green); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; }
+  .takeaway-box h3 { color: var(--green); margin-bottom: 8px; }
+  .takeaway-box ul { margin-left: 20px; }
+  .takeaway-box li { margin-bottom: 4px; color: #137333; }
+  .note-box { background: var(--amber-light); border-left: 4px solid var(--amber); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; }
+  .note-box h3 { color: #b06000; margin-bottom: 8px; }
+  .note-box p, .note-box li { color: #5c4600; }
+  .note-box ul { margin-left: 20px; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .metric-card { background: var(--gray-light); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  .metric-card .metric-value { font-size: 28px; font-weight: 700; color: var(--blue); }
+  .metric-card .metric-label { font-size: 12px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .section { margin-bottom: 24px; }
+  .section h2 { color: var(--blue-dark); font-size: 20px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--blue-light); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+  th { background: var(--blue); color: #fff; padding: 10px 12px; text-align: left; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) { background: var(--gray-light); }
+  .pass { color: var(--green); font-weight: 600; }
+  .fail { color: var(--red); font-weight: 600; }
+  .goal-achieved { color: var(--green); font-weight: 600; }
+  code { background: #f1f3f4; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  a { color: var(--blue); }
+  .footer { text-align: center; color: var(--gray); font-size: 12px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>CNV-89065 Full: 500 VMs with Requested IP via Primary UDN</h1>
+<p class="subtitle">cnv-scenarios <code>requested-ip-udn</code> | Cirros containerDisk | kube-burner full mode | 2026-10-12</p>
+
+<div class="section">
+<h2>Test Goals</h2>
+<table>
+<tr><th>Goal</th><th>Status</th></tr>
+<tr><td>Automate CNV-75797 batched requested-IP Primary UDN flow in cnv-scenarios</td><td class="goal-achieved">ACHIEVED - scenario registered and green at 500 VMs</td></tr>
+<tr><td>P0: VMI IP matches <code>network.kubevirt.io/addresses</code> for all VMs</td><td class="goal-achieved">ACHIEVED - 500/500</td></tr>
+<tr><td>P0: IPAMClaim IPsAllocated for all VMs</td><td class="goal-achieved">ACHIEVED - 500/500</td></tr>
+<tr><td>Validate IPs crossing /24 boundary (172.16.0.x to 172.16.1.x)</td><td class="goal-achieved">ACHIEVED - VM 253: 172.16.0.255, VM 254: 172.16.1.0, VM 500: 172.16.1.246</td></tr>
+<tr><td>P1: Guest OS IP via SSH sample</td><td class="goal-achieved">ACHIEVED - 125/125 (25% sample)</td></tr>
+</table>
+</div>
+
+<div class="status-box">
+  <div class="label">Overall Result</div>
+  <div class="value">PASS - 500/500 VMs (100%) | Suite exit_code=0 | 7m 28s end-to-end</div>
+</div>
+
+<div class="takeaway-box">
+<h3>Key Takeaways</h3>
+<ul>
+  <li>All 500 Cirros VMs Running with correct requested IPs; create-to-ready ~79s, full suite 7m 28s including preload + validation + cleanup</li>
+  <li>/16 IP addressing works across the /24 boundary (same goal as CNV-75797 Tier 3)</li>
+  <li>P1 guest DHCP validation stronger than Tier 3 reports: 125 samples vs 2, all PASS</li>
+  <li>Uses containerDisk (not PVC golden clone) so storage path differs from CNV-75797 Tier 3 throughput numbers</li>
+  <li>kube-burner create-vms job: qps=20 burst=50 (single job, not 10 sequential batch-of-50 scripts)</li>
+  <li>Namespace cleaned up after SUCCESS</li>
+</ul>
+</div>
+
+<div class="note-box">
+<h3>Comparison to CNV-75797 Tier 3 (same 500 Cirros / Primary UDN)</h3>
+<ul>
+  <li><strong>Feature parity:</strong> same annotation, UDN role, /16 range, P0 checks - both PASS 500/500</li>
+  <li><strong>Tier 3 (2026-06-01):</strong> PVC golden Cirros, 10x batch-50, creation <strong>23m 19s</strong> (1,287 VMs/hr) on f04-h10 / OCP 4.22</li>
+  <li><strong>This run (2026-10-12):</strong> containerDisk Cirros, one-shot kube-burner, create-to-ready ~<strong>79s</strong> (~22k VMs/hr create-only) on f32-h13 / OCP 5.0.0-rc.2</li>
+  <li>Faster wall time is expected: no CDI/PVC clone path. This report validates networking/IPAM automation for CNV-89065, not PVC batch provisioning curve.</li>
+  <li>Prior report folder: <a href="/perf-reports/CNV-75797%20Scale%20tests%20-%20VMs%20with%20Requested%20IP%20via%20Primary%20UDN/">CNV-75797 Scale tests</a></li>
+</ul>
+</div>
+
+<div class="metrics-grid">
+  <div class="metric-card"><div class="metric-value">500</div><div class="metric-label">Total VMs</div></div>
+  <div class="metric-card"><div class="metric-value">100%</div><div class="metric-label">Pass Rate</div></div>
+  <div class="metric-card"><div class="metric-value">~79s</div><div class="metric-label">Create to Ready</div></div>
+  <div class="metric-card"><div class="metric-value">7m 28s</div><div class="metric-label">End-to-End</div></div>
+  <div class="metric-card"><div class="metric-value">~22k</div><div class="metric-label">VMs/hr (create)</div></div>
+  <div class="metric-card"><div class="metric-value">125</div><div class="metric-label">P1 SSH Samples</div></div>
+</div>
+
+<div class="section">
+<h2>Test Environment</h2>
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Jira</td><td>CNV-89065 (automates flows from CNV-75797)</td></tr>
+<tr><td>Cluster</td><td>f32-h13-000-r640.rdu2.scalelab.redhat.com (BareMetal MNO)</td></tr>
+<tr><td>OCP / CNV / ODF</td><td>5.0.0-rc.2 / 5.0.0-97 / 4.22.5-rhodf</td></tr>
+<tr><td>Nodes</td><td>23 Ready</td></tr>
+<tr><td>Network</td><td>OVN-Kubernetes</td></tr>
+<tr><td>Scenario</td><td><code>scale-testing/requested-ip-udn</code> on branch <code>CNV-89065-requested-ip-udn</code></td></tr>
+<tr><td>Runner</td><td><code>vmCount=500 maxWaitTimeout=90m ./run-workloads.sh requested-ip-udn --mode full</code></td></tr>
+<tr><td>Namespace</td><td>cnv-requested-ip-udn (deleted after success)</td></tr>
+<tr><td>UDN</td><td>scale-test-udn (Layer2, Primary, 172.16.0.0/16, Persistent IPAM)</td></tr>
+<tr><td>VM Image</td><td>quay.io/kubevirt/cirros-container-disk-demo:latest</td></tr>
+<tr><td>VM Resources</td><td>1 vCPU, 256Mi RAM</td></tr>
+<tr><td>Network Binding</td><td>l2bridge</td></tr>
+<tr><td>IP Range</td><td>172.16.0.3 - 172.16.1.246 (crosses /24 boundary)</td></tr>
+<tr><td>Create rate</td><td>kube-burner qps=20 burst=50</td></tr>
+<tr><td>UUID</td><td>4f59955c-5773-4907-9d32-7b64a08779c5</td></tr>
+<tr><td>Results path (bastion)</td><td>/tmp/kube-burner-results/requested-ip-udn/run-linux-20261012-172056/</td></tr>
+<tr><td>Test Date</td><td>2026-10-12</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Timing Breakdown</h2>
+<table>
+<tr><th>Phase</th><th>Wall clock</th><th>Notes</th></tr>
+<tr><td>Image preload</td><td>~1m 08s</td><td>Cirros containerDisk DaemonSet preload</td></tr>
+<tr><td>create-udn</td><td>~15s pause</td><td>Primary UDN ready</td></tr>
+<tr><td>create-vms (to Ready)</td><td>~79s</td><td>17:22:21 - 17:23:40 UTC; 500/500 Running with IPs</td></tr>
+<tr><td>Validation (beforeCleanup)</td><td>~163s</td><td>P0 all VMs + P1 25% SSH guest check</td></tr>
+<tr><td>create-vms job total</td><td>4m 03s</td><td>Includes wait + validation</td></tr>
+<tr><td>Full suite</td><td>7m 28s (448s)</td><td>Preload through cleanup; exit_code=0</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Validation Summary</h2>
+<table>
+<tr><th>Check</th><th>Scope</th><th>Pass</th><th>Fail</th><th>Result</th></tr>
+<tr><td>VM discovery</td><td>All 500 VMs</td><td>500</td><td>0</td><td class="pass">PASS</td></tr>
+<tr><td>P0: VMI IP matches annotation</td><td>All 500 VMs</td><td>500</td><td>0</td><td class="pass">PASS</td></tr>
+<tr><td>P0: IPAMClaim IPsAllocated</td><td>All 500 VMs</td><td>500</td><td>0</td><td class="pass">PASS</td></tr>
+<tr><td>P0: /24 boundary crossing</td><td>VMs 253-254, 500</td><td>3</td><td>0</td><td class="pass">PASS - 172.16.0.255 / 172.16.1.0 / 172.16.1.246</td></tr>
+<tr><td>P1: Guest OS IP via SSH</td><td>25% sample (125 VMs)</td><td>125</td><td>0</td><td class="pass">PASS - 0 unreachable</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Sample IP Assignments</h2>
+<table>
+<tr><th>VM</th><th>Requested / Assigned</th><th>Notes</th></tr>
+<tr><td>rip-udn-vm-1</td><td>172.16.0.3</td><td>First usable (offset skips .1/.2)</td></tr>
+<tr><td>rip-udn-vm-253</td><td>172.16.0.255</td><td>Last address in 172.16.0.x</td></tr>
+<tr><td>rip-udn-vm-254</td><td>172.16.1.0</td><td>/24 boundary cross</td></tr>
+<tr><td>rip-udn-vm-500</td><td>172.16.1.246</td><td>Last VM in this run</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Issues Fixed During This Full Run</h2>
+<table>
+<tr><th>Issue</th><th>Fix</th></tr>
+<tr><td>IPs <code>172.16.0.256+</code> rejected by IPAM webhook</td><td>/16 linear addressing: <code>172.16.(n/256).(n%256)</code> with n=Replica+ipOffset</td></tr>
+<tr><td>Go template <code>{{-</code> ate <code>annotations:</code> newline</td><td>Single-line annotation expression (no trim markers)</td></tr>
+<tr><td>validate-config capped vmCount at 253</td><td>Raised for /16 host space (up to 65000)</td></tr>
+</table>
+<p style="color:var(--gray);font-size:13px;margin-top:8px;">Fixes applied on bastion working tree for the successful run; should be committed to <code>CNV-89065-requested-ip-udn</code>.</p>
+</div>
+
+<div class="footer">
+  CNV-89065 Full Scale Test | 500 Cirros containerDisk VMs | Primary UDN requested IP<br>
+  Generated 2026-10-12 | UUID 4f59955c-5773-4907-9d32-7b64a08779c5 | Related: CNV-75797 Tier 3
+</div>
+
+</div>
+</body>
+</html>

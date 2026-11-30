@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>CNV-93056 Bug Fix Verification - Volume Expansion with 200 Disks</title>
+<style>
+:root{--bg:#151515;--surface:#1e1e1e;--surface2:#252525;--surface3:#2a2a2a;--border:#333;--text:#e0e0e0;--text-dim:#999;--text-muted:#666;--accent:#4dabf7;--red:#ee5252;--green:#52c77e;--orange:#f0a030;--yellow:#e8c840;--rh-red:#ee0000}
+body,.viewer-report-content{font-family:'Red Hat Display','Red Hat Text','Segoe UI',Roboto,sans-serif;color:var(--text);margin:0;padding:24px;background:var(--bg)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+h1{color:#fff;border-bottom:2px solid var(--border);padding-bottom:12px;font-size:22px;margin-bottom:6px;font-weight:700}
+h2{color:var(--accent);margin-top:32px;font-size:14px;border-left:3px solid var(--accent);padding-left:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+h3{color:#ccc;font-size:13px;margin:14px 0 8px;font-weight:600}
+.container{max-width:960px;margin:0 auto;background:var(--surface);padding:32px 36px;border-radius:12px;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.meta{color:var(--text-dim);font-size:13px;margin:0 0 14px;line-height:1.5}
+.summary{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:14px 16px;margin:12px 0 18px;font-size:13px;line-height:1.65;color:#ccc}
+.summary strong{color:#fff}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th{background:var(--surface3)!important;color:var(--text-dim);padding:9px 12px;text-align:left;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:0.4px;border-bottom:2px solid var(--border)}
+td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr{background:var(--surface)!important}
+tr:nth-child(even){background:var(--surface2)!important}
+tr:hover{background:#2d3748!important}
+.status-box{background:linear-gradient(135deg,#1a3a2a,#1e2e1e);border:1px solid var(--green);border-radius:10px;padding:18px;margin:14px 0;text-align:center}
+.status-box .status-title{font-size:20px;font-weight:700;color:var(--green)}
+.status-box .status-sub{font-size:12px;margin-top:6px;color:#8cc}
+.metrics-grid{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.metric-card{flex:1;min-width:110px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;text-align:center}
+.metric-card .value{font-size:20px;font-weight:700;color:#fff}
+.metric-card .label{font-size:10px;color:var(--text-dim);margin-top:5px;text-transform:uppercase;letter-spacing:0.7px}
+.callout{border-radius:8px;padding:14px 16px;margin:12px 0;font-size:13px;line-height:1.65}
+.callout h3{margin:0 0 6px 0;font-size:13px}
+.callout ul{margin:0;padding-left:18px;line-height:1.75}
+.callout p{margin:0}
+.callout-green{background:linear-gradient(135deg,#1a2e1a,#1e2e1e);border:1px solid #4a8a4a}
+.callout-green h3{color:var(--green)}
+.callout-blue{background:linear-gradient(135deg,#1a2030,#1e2535);border:1px solid #3a6a9a}
+.callout-blue h3{color:var(--accent)}
+.callout-orange{background:linear-gradient(135deg,#2a2015,#252010);border:1px solid #8a5a20}
+.callout-orange h3{color:var(--orange)}
+.callout-red{background:linear-gradient(135deg,#2a1a1a,#251515);border:1px solid #8a3a3a}
+.callout-red h3{color:var(--red)}
+.section{margin-bottom:24px}
+.footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)}
+.note{background:var(--surface2);border-left:3px solid var(--orange);padding:10px 14px;margin:12px 0;font-size:12px;border-radius:0 6px 6px 0;line-height:1.55;color:#bbb}
+code{background:var(--surface3);padding:1px 6px;border-radius:4px;font-size:12px;color:var(--accent);border:1px solid var(--border)}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(82,199,126,0.15);color:var(--green);border:1px solid rgba(82,199,126,0.3)}
+.badge-orange{background:rgba(240,160,48,0.15);color:var(--orange);border:1px solid rgba(240,160,48,0.3)}
+pre{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:12px;line-height:1.5;color:#ccc;margin:8px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px}
+.toc a{font-size:12px;padding:3px 9px;background:var(--surface3);border-radius:6px;border:1px solid var(--border)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs-label{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-dim);margin-bottom:4px;font-weight:700}
+@media (max-width:800px){.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div style="max-width:960px;margin:0 auto 14px;display:flex;align-items:center;gap:12px">
+<div style="width:32px;height:32px;background:var(--rh-red);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px">RH</div>
+<div style="color:var(--text-dim);font-size:12px">CNV HealthCrew / Perf Reports / Bug Fix Verification</div>
+</div>
+<div class="container">
+
+<h1>CNV-93056 - Volume Expansion with Many Disks</h1>
+<p class="meta">
+  Bug fix verification · <a href="https://redhat.atlassian.net/browse/CNV-93056">CNV-93056</a> ·
+  cloud49 · CNV <strong style="color:#fff">5.0.0-103</strong> nightly · 2026-11-11<br>
+  Fix: <a href="https://github.com/kubevirt/kubevirt/pull/18690">kubevirt#18690</a> (first build <code>5.0.0.rhel9-54</code>) · Task <a href="https://redhat.atlassian.net/browse/CNV-98977">CNV-98977</a>
+</p>
+
+<div class="status-box">
+<div class="status-title">PASS</div>
+<div class="status-sub">200 disks expanded · live migration during resize Succeeded (29s) · 0× SyncVMI DeadlineExceeded / RST_STREAM</div>
+</div>
+
+<div class="summary">
+<strong>Summary.</strong> Reproduced the bug’s hard path on a fixed build: VM with 200 Block disks, online PVC expand, live-migrate mid-resize.
+Pre-fix signature (<code>SyncVMI DeadlineExceeded</code> / <code>RST_STREAM CANCEL</code>) did not appear.
+PVC and QEMU both converged to the new size for all 200 data disks.
+</div>
+
+<div class="toc">
+  <a href="#bug">Bug</a>
+  <a href="#criteria">Criteria</a>
+  <a href="#run">Run</a>
+  <a href="#results">Results</a>
+  <a href="#noise">Noise</a>
+  <a href="#limits">Limits</a>
+  <a href="#env">Env</a>
+  <a href="#manual">Reproduce</a>
+</div>
+
+<div class="metrics-grid">
+  <div class="metric-card"><div class="value" style="color:var(--green)">PASS</div><div class="label">Verdict</div></div>
+  <div class="metric-card"><div class="value">200</div><div class="label">Disks</div></div>
+  <div class="metric-card"><div class="value">0</div><div class="label">Bug SyncFailed</div></div>
+  <div class="metric-card"><div class="value">29s</div><div class="label">Migration</div></div>
+  <div class="metric-card"><div class="value">200/200</div><div class="label">PVC+QEMU @ 3Gi</div></div>
+</div>
+
+<div class="section" id="bug">
+<h2>Bug</h2>
+<p class="meta" style="margin-bottom:10px">
+Old expansion path called <code>GetBlockInfo</code> on every disk every sync. At ~200 disks that RPC storm timed out under online expand / rolling.
+</p>
+<div class="two-col">
+  <div class="callout callout-red">
+    <div class="vs-label">Fail signature</div>
+    <h3>Pre-fix</h3>
+<pre>SyncFailed ... SyncVMI:
+DeadlineExceeded ... RST_STREAM CANCEL</pre>
+    <ul>
+      <li>VM fails to converge</li>
+      <li>Disks stuck at old size</li>
+    </ul>
+  </div>
+  <div class="callout callout-green">
+    <div class="vs-label">Fixed behavior</div>
+    <h3>Post-fix (#18690)</h3>
+    <ul>
+      <li>In-memory PVC capacity map</li>
+      <li><code>BlockResize</code> only on capacity change</li>
+      <li>No per-disk poll storm</li>
+      <li>Expand + migrate without that SyncFailed</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="section" id="criteria">
+<h2>Pass criteria</h2>
+<table>
+<tr><th>#</th><th>Check</th><th>Observed</th><th></th></tr>
+<tr><td>1</td><td>No <code>SyncVMI DeadlineExceeded</code> / <code>RST_STREAM CANCEL</code></td><td>0 in events + launcher logs</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>2</td><td>200/200 new size on <strong>PVC</strong></td><td>200 × 3Gi</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>3</td><td>200/200 new size in <strong>QEMU</strong></td><td>200 × 3GiB</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>4</td><td>Live migration during expand succeeds</td><td>Succeeded, 29s</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>5</td><td>Fixed path active</td><td><code>disk_expansion.go</code> capacity-tracking logs</td><td><span class="badge badge-green">PASS</span></td></tr>
+</table>
+<p class="meta">Guest <code>lsblk</code> count is <em>not</em> a pass criterion (see Results).</p>
+</div>
+
+<div class="section" id="run">
+<h2>What we ran</h2>
+<table>
+<tr><th>Phase</th><th>Action</th><th>Result</th></tr>
+<tr><td>A</td><td>Expand 10 disks 1→2 Gi (smoke)</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>B</td><td>Expand all 200 → 2 Gi, then live-migrate immediately</td><td><span class="badge badge-green">PASS</span> · 29s · f34-h10 → f04-h32</td></tr>
+<tr><td>C</td><td>Post-migrate expand all 200 → 3 Gi</td><td><span class="badge badge-green">PASS</span> · 200/200 @ 3 Gi</td></tr>
+</table>
+<p class="meta">VMIM <code>cnv93056-mig1</code> PreCopy Succeeded · 14:32:54Z → 14:33:23Z</p>
+</div>
+
+<div class="section" id="results">
+<h2>Results (final, after Phase C)</h2>
+<table>
+<tr><th>Layer</th><th>Metric</th><th>Value</th><th></th></tr>
+<tr><td>PVC</td><td>capacity</td><td>200 × 3Gi (+ boot 30Gi)</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>QEMU</td><td>virtual-size</td><td>200 × 3GiB</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>Guest</td><td>visible @ 3GiB</td><td>128 / 128 visible</td><td><span class="badge badge-green">OK</span></td></tr>
+<tr><td>Events</td><td><code>VolumeResizeSuccessful</code></td><td>200 (last wave)</td><td><span class="badge badge-green">PASS</span></td></tr>
+<tr><td>Events / logs</td><td>bug signature</td><td>0</td><td><span class="badge badge-green">PASS</span></td></tr>
+</table>
+<div class="note">
+<strong>Guest 128/200:</strong> virtio-blk probe fails around device ~129 (<code>error -28</code> / ENOSPC) - guest kernel limit.
+CNV/QEMU still attach and resize all 200. Bug lives in the handler↔launcher path; PVC + QEMU are decisive.
+</div>
+</div>
+
+<div class="section" id="noise">
+<h2>Noise (not the bug)</h2>
+<table>
+<tr><th>Observation</th><th>Notes</th></tr>
+<tr>
+  <td>1× <code>SyncFailed: No command socket found</code> at migrate cutover</td>
+  <td>Source launcher teardown. Not <code>DeadlineExceeded</code>/<code>RST_STREAM</code>.</td>
+</tr>
+<tr>
+  <td>1× handler <code>GetDomainStats DeadlineExceeded</code></td>
+  <td>Metrics scrape of dying source socket. Not SyncVMI expand.</td>
+</tr>
+<tr>
+  <td>Guest sees 128 of 200 disks</td>
+  <td>Guest virtio-blk limit. PVC+QEMU still 200/200.</td>
+</tr>
+</table>
+</div>
+
+<div class="section" id="limits">
+<h2>Limits</h2>
+<ul style="font-size:13px;line-height:1.8;color:#ccc;margin:8px 0;padding-left:18px">
+<li>Proves hard-case behavior on <strong>5.0.0-103</strong> (fix present).</li>
+<li>No A/B against a pre-fix build.</li>
+<li>Blank disks (1→2→3 Gi), not populated like the original vSphere repro.</li>
+<li>Nightly on OCP RC; GA cite <code>&gt;= 5.0.0.rhel9-54</code>.</li>
+</ul>
+</div>
+
+<div class="section" id="env">
+<h2>Environment</h2>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Cluster</td><td>cloud49 · OCP 5.0.0-rc.2 · CNV 5.0.0-103</td></tr>
+<tr><td>Storage</td><td>ODF Ceph RBD Block · <code>allowVolumeExpansion</code></td></tr>
+<tr><td>NS / VM</td><td><code>cnv-93056-verify</code> / <code>cnv93056-200disks</code></td></tr>
+<tr><td>Shape</td><td>CentOS Stream 9 · 4 vCPU / 8Gi · boot 30Gi + 200 × 1Gi blank Block RWX</td></tr>
+<tr><td>Impact</td><td>Isolated to test NS only</td></tr>
+<tr><td>Session</td><td><code>ses_e3a38b910ffe1lqcm1v42prJhT</code></td></tr>
+<tr><td>Cleanup</td><td><code>oc delete ns cnv-93056-verify</code></td></tr>
+</table>
+</div>
+
+<div class="section" id="manual">
+<h2>Reproduce / monitor</h2>
+<p class="meta">Needs <code>oc</code>, <code>virtctl</code>, expandable Block SC, CNV &gt;= 5.0.0.rhel9-54. ~230+ Gi free.</p>
+
+<h3>0. Context</h3>
+<pre>export KUBECONFIG=/path/to/kubeconfig
+export NS=cnv-93056-verify
+export VM=cnv93056-200disks
+export SC=ocs-storagecluster-ceph-rbd-virtualization
+export KEY=/tmp/cnv93056-key
+export KEYPUB=/tmp/cnv93056-key.pub
+
+ssh-keygen -t ed25519 -N '' -f "$KEY"
+oc create ns "$NS"</pre>
+
+<h3>1. Boot DV + 200 blank Block PVCs</h3>
+<pre>cat &lt;&lt;EOF | oc apply -f -
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: rhel9-boot
+  namespace: $NS
+spec:
+  sourceRef:
+    kind: DataSource
+    name: centos-stream9
+    namespace: openshift-virtualization-os-images
+  storage:
+    storageClassName: $SC
+    resources:
+      requests:
+        storage: 30Gi
+EOF
+
+for i in $(seq 1 200); do
+cat &lt;&lt;EOF
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: data-$i, namespace: $NS}
+spec:
+  accessModes: [ReadWriteMany]
+  volumeMode: Block
+  storageClassName: $SC
+  resources: {requests: {storage: 1Gi}}
+EOF
+done | oc apply -f -
+
+oc wait -n "$NS" pvc/rhel9-boot --for=jsonpath='{.status.phase}'=Bound --timeout=30m
+oc get pvc -n "$NS" --no-headers | awk '$2!="Bound"{c++} END{print "not-bound="(c+0)}'</pre>
+
+<h3>2. Generate VM → Running</h3>
+<pre>python3 - "$NS" "$VM" "$(cat "$KEYPUB")" &gt; /tmp/cnv93056-vm.yaml &lt;&lt;'PY'
+import sys
+ns, vm, key = sys.argv[1], sys.argv[2], sys.argv[3].strip()
+L, a = [], (lambda s: L.append(s))
+a("apiVersion: kubevirt.io/v1")
+a("kind: VirtualMachine")
+a("metadata:")
+a(f"  name: {vm}")
+a(f"  namespace: {ns}")
+a("spec:")
+a("  runStrategy: Always")
+a("  template:")
+a("    metadata:")
+a("      labels:")
+a(f"        kubevirt.io/domain: {vm}")
+a("    spec:")
+a("      terminationGracePeriodSeconds: 30")
+a("      domain:")
+a("        machine:")
+a("          type: q35")
+a("        cpu:")
+a("          cores: 4")
+a("        resources:")
+a("          requests:")
+a("            memory: 8Gi")
+a("        devices:")
+a("          disks:")
+a("            - name: boot")
+a("              disk: {bus: virtio}")
+for i in range(1, 201):
+    a(f"            - name: data-{i}")
+    a("              disk: {bus: virtio}")
+a("          interfaces:")
+a("            - name: default")
+a("              masquerade: {}")
+a("      networks:")
+a("        - name: default")
+a("          pod: {}")
+a("      volumes:")
+a("        - name: boot")
+a("          dataVolume: {name: rhel9-boot}")
+a("        - name: cloudinit")
+a("          cloudInitNoCloud:")
+a("            userData: |")
+a("              #cloud-config")
+a("              users:")
+a("                - name: cloud-user")
+a("                  sudo: ALL=(ALL) NOPASSWD:ALL")
+a("                  ssh_authorized_keys:")
+a(f"                    - {key}")
+for i in range(1, 201):
+    a(f"        - name: data-{i}")
+    a(f"          persistentVolumeClaim: {{claimName: data-{i}}}")
+print("\n".join(L))
+PY
+
+oc apply -f /tmp/cnv93056-vm.yaml
+oc get vmi -n "$NS" "$VM" -w
+# Ready: PHASE=Running, LiveMigratable=True</pre>
+<div class="note">Guest may only show ~128 virtio-blk devices. Judge resize on PVC + QEMU.</div>
+
+<h3>3. Baseline</h3>
+<pre>oc get pvc -n "$NS" -o custom-columns=NAME:.metadata.name,CAP:.status.capacity.storage | head
+virtctl ssh -n "$NS" --identity-file="$KEY" \
+  --command='lsblk -bdno SIZE | sort | uniq -c' cloud-user@"$VM"
+oc get events -n "$NS" --field-selector reason=SyncFailed</pre>
+
+<h3>4. Smoke: expand 10 (1→2 Gi)</h3>
+<pre>for i in $(seq 1 10); do
+  oc patch pvc data-$i -n "$NS" --type=merge \
+    -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'
+done
+oc get pvc -n "$NS" data-1 data-10 \
+  -o custom-columns=NAME:.metadata.name,CAP:.status.capacity.storage,REQ:.spec.resources.requests.storage</pre>
+
+<h3>5. Hard case: expand 200, migrate immediately</h3>
+<pre>for i in $(seq 1 200); do
+  oc patch pvc data-$i -n "$NS" --type=merge \
+    -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}' &gt;/dev/null
+done
+virtctl migrate -n "$NS" "$VM"</pre>
+
+<h3>6. Monitors</h3>
+<pre># A migration / VMI
+watch -n2 "oc get vmim,vmi -n $NS -o wide"
+
+# B PVC histogram
+watch -n5 "oc get pvc -n $NS -o jsonpath='{range .items[*]}{.status.capacity.storage}{\"\\n\"}{end}' | sort | uniq -c"
+
+# C bug signature (must stay empty)
+watch -n5 "oc get events -n $NS --sort-by=.lastTimestamp | grep -E 'SyncFailed|DeadlineExceeded|RST_STREAM' || echo '(none)'"
+
+# D QEMU sizes
+POD=$(oc get pod -n "$NS" -l kubevirt.io=virt-launcher --field-selector=status.phase=Running -o jsonpath='{.items[0].metadata.name}')
+oc exec -n "$NS" "$POD" -c compute -- \\
+  virsh -c qemu:///session qemu-monitor-command "${NS}_${VM}" --pretty '{"execute":"query-block"}' \\
+  | grep -o '"virtual-size": [0-9]*' | sort | uniq -c</pre>
+
+<div class="callout callout-green">
+<h3>Judge</h3>
+<ul>
+<li><strong>PASS:</strong> VMIM Succeeded · PVC/QEMU at new size · 0× <code>SyncVMI DeadlineExceeded</code>/<code>RST_STREAM</code></li>
+<li><strong>FAIL:</strong> repeated SyncFailed with DeadlineExceeded/RST_STREAM · disks stuck</li>
+<li><strong>Ignore:</strong> cutover <code>No command socket found</code></li>
+<li><strong>OK:</strong> guest ~128 if PVC+QEMU are 200/200</li>
+</ul>
+</div>
+
+<h3>7. Optional: expand 200 → 3 Gi post-migrate</h3>
+<pre>for i in $(seq 1 200); do
+  oc patch pvc data-$i -n "$NS" --type=merge \
+    -p '{"spec":{"resources":{"requests":{"storage":"3Gi"}}}}' &gt;/dev/null
+done
+# reuse monitors until PVC+QEMU show 200 x 3Gi</pre>
+
+<h3>8. Tally</h3>
+<pre>echo "## PVC"; oc get pvc -n "$NS" -o jsonpath='{range .items[*]}{.status.capacity.storage}{"\n"}{end}' | sort | uniq -c
+echo "## SyncFailed"; oc get events -n "$NS" --field-selector reason=SyncFailed || true
+echo "## ResizeOK"; oc get events -n "$NS" --field-selector reason=VolumeResizeSuccessful --no-headers | wc -l
+echo "## VMIM"; oc get vmim -n "$NS"
+echo "## VMI"; oc get vmi -n "$NS" -o wide</pre>
+
+<h3>Cleanup</h3>
+<pre>oc delete ns "$NS"</pre>
+</div>
+
+<div class="callout callout-green">
+<h3>Bottom line</h3>
+<p><strong>CNV-93056 PASS on cloud49.</strong> Online expand of 200 disks + live migration no longer hits the SyncVMI timeout. All 200 disks resized at PVC/QEMU.</p>
+</div>
+
+<div class="footer">
+CNV HealthCrew · Bug Fix Verification · CNV-93056 · cloud49 · 2026-11-11 ·
+<a href="http://10.46.254.144:5000/perf-reports/">Performance Reports</a>
+</div>
+</div>
+</body>
+</html>

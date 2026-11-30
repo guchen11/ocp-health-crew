@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNV-85036 HCP KubeVirt Scale - 600 Workers (3x200)</title>
+<style>
+  :root { --blue: #1a73e8; --blue-light: #e8f0fe; --blue-dark: #174ea6; --green: #1e8e3e; --green-light: #e6f4ea; --red: #d93025; --gray: #5f6368; --gray-light: #f8f9fa; --border: #dadce0; --amber: #f9ab00; --amber-light: #fef7e0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Google Sans', 'Segoe UI', Roboto, sans-serif; color: #202124; background: #fff; line-height: 1.6; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  h1 { color: var(--blue-dark); font-size: 28px; margin-bottom: 4px; }
+  .subtitle { color: var(--gray); font-size: 15px; margin-bottom: 24px; }
+  .status-box { background: var(--blue-light); border-left: 4px solid var(--blue); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; }
+  .status-box .label { font-weight: 600; color: var(--blue-dark); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .status-box .value { font-size: 22px; font-weight: 700; color: var(--blue); margin-top: 2px; }
+  .takeaway-box { background: var(--green-light); border-left: 4px solid var(--green); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; }
+  .takeaway-box h3 { color: var(--green); margin-bottom: 8px; }
+  .takeaway-box ul { margin-left: 20px; }
+  .takeaway-box li { margin-bottom: 4px; color: #137333; }
+  .note-box { background: var(--amber-light); border-left: 4px solid var(--amber); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; }
+  .note-box h3 { color: #b06000; margin-bottom: 8px; }
+  .note-box p, .note-box li { color: #5c4600; }
+  .note-box ul { margin-left: 20px; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .metric-card { background: var(--gray-light); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  .metric-card .metric-value { font-size: 28px; font-weight: 700; color: var(--blue); }
+  .metric-card .metric-label { font-size: 12px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+  .section { margin-bottom: 24px; }
+  .section h2 { color: var(--blue-dark); font-size: 20px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--blue-light); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+  th { background: var(--blue); color: #fff; padding: 10px 12px; text-align: left; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) { background: var(--gray-light); }
+  .pass { color: var(--green); font-weight: 600; }
+  .fail { color: var(--red); font-weight: 600; }
+  .goal-achieved { color: var(--green); font-weight: 600; }
+  code { background: #f1f3f4; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  a { color: var(--blue); }
+  .footer { text-align: center; color: var(--gray); font-size: 12px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>CNV-85036: HCP KubeVirt Scale - 600 Workers</h1>
+<p class="subtitle">HyperShift KubeVirt NodePools | 3 HostedClusters x 200 workers | 8Gi / 2c | Hub f32-h13 | 2026-10-13 to 2026-10-19</p>
+
+<div class="section">
+<h2>Test Goals</h2>
+<table>
+<tr><th>Goal</th><th>Status</th></tr>
+<tr><td>Determine minimum viable KubeVirt HCP worker size on OCP 4.22 / hub 5.0</td><td class="goal-achieved">ACHIEVED - 6Gi/2c OK for small; 8Gi/2c for 200-scale</td></tr>
+<tr><td>Scale one HostedCluster NodePool to 200 workers (8Gi/2c)</td><td class="goal-achieved">ACHIEVED - hcp-cluster-1 200/200 Ready</td></tr>
+<tr><td>Scale to 600 workers across 3 HostedClusters (match 4.21 baseline)</td><td class="goal-achieved">ACHIEVED - 3 x 200 = 600</td></tr>
+<tr><td>HostedCluster Available + Progress Completed; guest network healthy</td><td class="goal-achieved">ACHIEVED - all three HC Completed / Available</td></tr>
+<tr><td>Document scale blockers and file product bugs</td><td class="goal-achieved">ACHIEVED - OCPBUGS-132228 (+ related 98217)</td></tr>
+</table>
+</div>
+
+<div class="status-box">
+  <div class="label">Overall Result</div>
+  <div class="value">PASS - 600/600 HCP workers (3 x 200) at 8Gi/2c | Matching 4.21 baseline</div>
+</div>
+
+<div class="takeaway-box">
+<h3>Key Takeaways</h3>
+<ul>
+  <li>Three KubeVirt HostedClusters (<code>hcp-cluster-1/2/3</code>) each reached <strong>200 Ready</strong> workers on guest OCP <strong>4.22.17</strong></li>
+  <li>Recommended worker size for 200-node HCP scale: <strong>8Gi memory / 2 cores</strong> (root ~32Gi ODF thin PVC). 6Gi/2c works for tiny pools but is too tight at 200 (Prometheus OOM / Multus-OVN pressure)</li>
+  <li>Batched scale (<code>BATCH=25</code>) with guest network settle between steps avoided last-node OVN hangs vs one-shot 200</li>
+  <li>Descheduler <code>KubeVirtRelieveAndMigrate</code> (Automatic / virt-platform-autopilot) can evict HCP workers during scale and leave guests NotReady or never-joined - filed <a href="https://redhat.atlassian.net/browse/OCPBUGS-132228">OCPBUGS-132228</a></li>
+  <li>Lab workaround for clean scale: pause virt-platform-autopilot + descheduler operator during NodePool scale; delete stuck Machines/VMs on plateau</li>
+  <li>Post-test: all three HCs destroyed and hub verified clean (2026-10-19)</li>
+</ul>
+</div>
+
+<div class="note-box">
+<h3>Known Issues Encountered</h3>
+<ul>
+  <li><a href="https://redhat.atlassian.net/browse/OCPBUGS-132228">OCPBUGS-132228</a> (New) - Descheduler KubeVirtRelieveAndMigrate evicts HCP workers during scale; guest fails to rejoin after evacuate/recreate. Component: descheduler. Severity Important / Priority Major.</li>
+  <li><a href="https://redhat.atlassian.net/browse/OCPBUGS-98217">OCPBUGS-98217</a> (related) - HCP hardcodes <code>evictionStrategy=External</code> (no live migrate; CAPK drain+delete+recreate). Partial CAPK fix merged for 4.22 / MCE 2.17.z.</li>
+  <li><a href="https://redhat.atlassian.net/browse/OCPBUGS-98218">OCPBUGS-98218</a> (related) - CAPK cordons guest and may not uncordon after VMI restart.</li>
+  <li>Misleading VMI event "The VirtualMachineInstance crashed" observed on operator-driven Destroyed after evacuation (not spontaneous QEMU crash).</li>
+</ul>
+</div>
+
+<div class="metrics-grid">
+  <div class="metric-card"><div class="metric-value">600</div><div class="metric-label">Total Workers</div></div>
+  <div class="metric-card"><div class="metric-value">3</div><div class="metric-label">HostedClusters</div></div>
+  <div class="metric-card"><div class="metric-value">200</div><div class="metric-label">Per Cluster</div></div>
+  <div class="metric-card"><div class="metric-value">8Gi/2c</div><div class="metric-label">Worker Size</div></div>
+  <div class="metric-card"><div class="metric-value">25</div><div class="metric-label">Scale Batch</div></div>
+  <div class="metric-card"><div class="metric-value">4.22.17</div><div class="metric-label">Guest OCP</div></div>
+</div>
+
+<div class="section">
+<h2>Test Environment</h2>
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>Jira</td><td><a href="https://redhat.atlassian.net/browse/CNV-85036">CNV-85036</a> item 14 (HCP + ACM / KubeVirt HCP scale)</td></tr>
+<tr><td>Hub cluster</td><td>f32-h13-000-r640.rdu2.scalelab.redhat.com (BareMetal MNO)</td></tr>
+<tr><td>Hub OCP</td><td>5.0.0-rc.2</td></tr>
+<tr><td>CNV (HCO)</td><td>kubevirt-hyperconverged-operator.5.0.0-103</td></tr>
+<tr><td>HyperShift CLI</td><td>openshift/hypershift 238c471e (supports through 4.22)</td></tr>
+<tr><td>Hub nodes</td><td>23 Ready</td></tr>
+<tr><td>Storage</td><td>ODF / Ceph; etcd SC <code>ocs-storagecluster-ceph-rbd-virtualization</code></td></tr>
+<tr><td>Network</td><td>OVN-Kubernetes</td></tr>
+<tr><td>Guest release</td><td><code>quay.io/openshift-release-dev/ocp-release:4.22.17-multi</code></td></tr>
+<tr><td>Worker NodePool</td><td>8Gi memory, 2 cores, ~32Gi root volume</td></tr>
+<tr><td>Scale method</td><td><code>/root/hcp-create-scale.sh</code> - create 3 healthy, batch scale to 200</td></tr>
+<tr><td>Batch size</td><td>25 (with descheduler/autopilot paused during scale)</td></tr>
+<tr><td>autoRepair</td><td>enabled on NodePools during scale</td></tr>
+<tr><td>Test window</td><td>2026-10-13 (scale) - 2026-10-19 (final check / destroy)</td></tr>
+<tr><td>Bastion logs</td><td><code>/root/hcp-create-scale-200.log</code>, <code>-cluster-2-200.log</code>, <code>-cluster-3-200.log</code></td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Worker Sizing Matrix</h2>
+<table>
+<tr><th>Size</th><th>Small pool (3 workers)</th><th>Scale to ~200</th><th>Notes</th></tr>
+<tr><td>4Gi / 2c</td><td class="fail">FAIL</td><td class="fail">N/A</td><td>Insufficient memory for guest platform</td></tr>
+<tr><td>5Gi / 2c</td><td class="fail">FAIL</td><td class="fail">N/A</td><td>Insufficient memory</td></tr>
+<tr><td>6Gi / 2c</td><td class="pass">PASS</td><td class="fail">Not recommended</td><td>OK for smoke; at 200: Prometheus OOM, Multus/OVN pressure</td></tr>
+<tr><td>8Gi / 2c</td><td class="pass">PASS</td><td class="pass">PASS</td><td><strong>Recommended</strong> for 200-worker HCP KubeVirt scale</td></tr>
+<tr><td>16Gi / 4c</td><td class="pass">PASS</td><td class="pass">PASS</td><td>Comfortable margin; used for early probes</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Scale Results (8Gi / 2c)</h2>
+<table>
+<tr><th>HostedCluster</th><th>Desired</th><th>Ready at DONE</th><th>Guest version</th><th>HC Progress</th><th>Result</th></tr>
+<tr><td>hcp-cluster-1</td><td>200</td><td>200/200</td><td>4.22.17</td><td>Completed / Available</td><td class="pass">PASS</td></tr>
+<tr><td>hcp-cluster-2</td><td>200</td><td>200/200</td><td>4.22.17</td><td>Completed / Available</td><td class="pass">PASS</td></tr>
+<tr><td>hcp-cluster-3</td><td>200</td><td>200/200</td><td>4.22.17</td><td>Completed / Available</td><td class="pass">PASS</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>600</strong></td><td><strong>600</strong></td><td></td><td></td><td class="pass">PASS</td></tr>
+</table>
+<p style="color:var(--gray);font-size:13px;margin-top:-8px;">Script marked DONE when guest Ready==desired, HostedCluster Progress=Completed, and health checks passed (10 checks). Final plateau batches (e.g. 175→200) completed with <code>nodes=200/200</code> in scale logs.</p>
+</div>
+
+<div class="section">
+<h2>Validation Summary</h2>
+<table>
+<tr><th>Check</th><th>Scope</th><th>Result</th></tr>
+<tr><td>HostedCluster Available</td><td>3/3</td><td class="pass">PASS</td></tr>
+<tr><td>HostedCluster Progress Completed</td><td>3/3</td><td class="pass">PASS</td></tr>
+<tr><td>Guest worker Ready count</td><td>600/600</td><td class="pass">PASS</td></tr>
+<tr><td>Guest version 4.22.17</td><td>3/3</td><td class="pass">PASS</td></tr>
+<tr><td>Hub capacity for 3x200 @ 8Gi/2c</td><td>CPU/mem + Ceph</td><td class="pass">PASS (sufficient headroom)</td></tr>
+<tr><td>Clean destroy after test</td><td>3 HC + NS + VMIs</td><td class="pass">PASS (2026-10-19)</td></tr>
+<tr><td>Scale without descheduler pause</td><td>Intermittent stuck workers</td><td class="fail">FAIL / blocked - see OCPBUGS-132228</td></tr>
+<tr><td>Scale with descheduler/autopilot paused</td><td>Batch to 200</td><td class="pass">PASS</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>Comparison with Prior Baseline</h2>
+<table>
+<tr><th>Release / Run</th><th>HCP workers</th><th>Worker size (this lab)</th><th>Result</th></tr>
+<tr><td>CNV 4.21 regression (doc baseline)</td><td>600</td><td>Prior stack (ACM/MCE/LVMS era)</td><td class="pass">600 workers</td></tr>
+<tr><td>CNV 4.22 / this run (f32-h13)</td><td>600</td><td>8Gi/2c KubeVirt NodePool</td><td class="pass">600 workers - no scale regression vs 4.21 count</td></tr>
+</table>
+<p style="color:var(--gray);font-size:13px;">Earlier 4.22 regression write-up used a different HCP/ACM/MCE stack. This report is the f32-h13 KubeVirt HCP 8Gi/2c scale on hub 5.0.0-rc.2 / guest 4.22.17.</p>
+</div>
+
+<div class="section">
+<h2>Operational Notes</h2>
+<table>
+<tr><th>Topic</th><th>Detail</th></tr>
+<tr><td>Descheduler</td><td>Hub Automatic + <code>KubeVirtRelieveAndMigrate</code> managed by virt-platform-autopilot. Mode-only Predictive patch is reverted; scale autopilot + descheduler deployments to 0 during HCP scale.</td></tr>
+<tr><td>Stuck repair</td><td>Delete hub Machine (not only VM) when guest never registers Ready; NodePool recreates replica.</td></tr>
+<tr><td>Misleading crash</td><td>VMI "crashed" after eviction often means Domain Destroyed from evacuation, not QEMU failure.</td></tr>
+<tr><td>Evidence pack</td><td><code>hcp-descheduler-bug-evidence-20261019.zip</code> attached on OCPBUGS-132228</td></tr>
+</table>
+</div>
+
+<div class="footer">
+  CNV Perf/Scale | Guy Chen | Report generated 2026-10-19 |
+  <a href="https://redhat.atlassian.net/browse/CNV-85036">CNV-85036</a> |
+  <a href="https://redhat.atlassian.net/browse/OCPBUGS-132228">OCPBUGS-132228</a>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>10K Resource Configuration - Final Recommendations</title>
+<style>
+body{font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#1a1a2e;margin:0;padding:20px;background:#f5f5f5}
+h1{color:#0d47a1;border-bottom:3px solid #1565c0;padding-bottom:10px;font-size:24px;margin-bottom:4px}
+h2{color:#1565c0;margin-top:32px;font-size:17px;border-left:4px solid #1565c0;padding-left:10px}
+h3{color:#37474f;font-size:15px;margin-top:20px}
+.container{max-width:1000px;margin:0 auto;background:#fff;padding:32px;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,0.08)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th{background:#1565c0;color:#fff;padding:9px 12px;text-align:left;font-weight:600}
+td{padding:8px 12px;border-bottom:1px solid #e0e0e0;vertical-align:top}
+tr:nth-child(even){background:#f8f9fa}
+tr:hover{background:#e3f2fd}
+.status-box{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #81c784;border-radius:10px;padding:22px 24px;margin:20px 0 16px 0;text-align:center;box-shadow:0 4px 14px rgba(46,125,50,0.12)}
+.status-box .status-title{font-size:22px;font-weight:700;color:#2e7d32}
+.status-box .status-sub{font-size:14px;margin-top:6px;color:#546e7a}
+.callout{border-radius:8px;padding:16px 20px;margin:14px 0;font-size:13px;line-height:1.7}
+.callout-blue{background:linear-gradient(135deg,#e3f2fd,#f0f7ff);border:2px solid #64b5f6}
+.callout-blue h3{color:#1565c0;margin:0 0 8px 0;font-size:15px}
+.callout-orange{background:linear-gradient(135deg,#fff3e0,#fbe9e7);border:2px solid #ffb74d}
+.callout-orange h3{color:#e65100;margin:0 0 8px 0;font-size:15px}
+.callout-gray{background:linear-gradient(135deg,#eceff1,#f5f5f5);border:2px solid #b0bec5}
+.callout-gray h3{color:#455a64;margin:0 0 8px 0;font-size:15px}
+.section{margin-bottom:28px}
+.footer{margin-top:30px;padding-top:15px;border-top:2px solid #e0e0e0;font-size:12px;color:#78909c}
+.cfg-green{color:#2e7d32;font-weight:600}
+.cfg-changed{color:#e65100;font-weight:700}
+.cfg-revert{color:#1565c0;font-weight:700}
+.verdict-keep{background:#e8f5e9;color:#2e7d32;font-weight:600;padding:2px 8px;border-radius:4px;font-size:11px;white-space:nowrap}
+.verdict-update{background:#fff3e0;color:#e65100;font-weight:600;padding:2px 8px;border-radius:4px;font-size:11px;white-space:nowrap}
+.verdict-revert{background:#e3f2fd;color:#1565c0;font-weight:600;padding:2px 8px;border-radius:4px;font-size:11px;white-space:nowrap}
+a{color:#1565c0}
+.source-list{font-size:13px;line-height:1.9;color:#37474f}
+.source-list li{margin-bottom:6px}
+.change-up{color:#2e7d32}
+.change-down{color:#1565c0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table,.status-box,.callout,.section{page-break-inside:avoid!important;break-inside:avoid!important}
+  tr{page-break-inside:avoid!important}
+  thead{display:table-header-group}
+  h2,h3{page-break-after:avoid!important}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>10K Resource Configuration - Final Recommendations</h1>
+<p style="color:#546e7a;margin-top:0;font-size:15px">
+  Consolidated tuning table for VM batch provisioning at 10K scale on cluster
+  <strong>f04-h10-000-r640.rdu2.scalelab.redhat.com</strong>
+</p>
+
+<div class="status-box">
+  <div class="status-title">Final Configuration</div>
+  <div class="status-sub">
+    Validated after original CDI 10K run (47h 30m) and PVC bypass 10K run (5h 25m) |
+    Published 2026-06-11
+  </div>
+</div>
+
+<div class="section">
+<h2>Final Recommended Configuration</h2>
+<p style="font-size:13px;color:#546e7a">
+  This table supersedes the preliminary configuration in
+  <a href="10k-results-final.html">10k-results-final.html</a>.
+  Values marked <span class="cfg-changed">Changed</span> were updated after post-test validation.
+</p>
+
+<table>
+<thead>
+<tr>
+  <th>Component</th>
+  <th>ODF / Cluster Default</th>
+  <th>Original 10K CDI Run</th>
+  <th>Final Recommended</th>
+  <th>Measured at 10K</th>
+  <th>Verdict</th>
+  <th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="font-weight:600">ODF resourceProfile</td>
+  <td>balanced</td>
+  <td class="cfg-green">performance</td>
+  <td class="cfg-green">performance</td>
+  <td>-</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Performance profile; provides higher OSD/MON resources automatically</td>
+</tr>
+<tr>
+  <td style="font-weight:600">Clone strategy</td>
+  <td>csi-clone</td>
+  <td class="cfg-green">snapshot</td>
+  <td class="cfg-green">snapshot</td>
+  <td>-</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Performance profile</td>
+</tr>
+<tr>
+  <td style="font-weight:600">Ceph MON count</td>
+  <td>3</td>
+  <td class="cfg-green">5</td>
+  <td class="cfg-green">5</td>
+  <td>1.7-1.9Gi RAM each<br>25-41m CPU each</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Sarah Bennett's recommendation; extra MONs improve quorum resilience</td>
+</tr>
+<tr>
+  <td style="font-weight:600">Ceph OSD memory</td>
+  <td>5Gi</td>
+  <td class="cfg-green">24Gi</td>
+  <td class="cfg-green">24Gi</td>
+  <td>10.4-12.4Gi</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Sarah Bennett's recommendation; matches performance resourceProfile</td>
+</tr>
+<tr>
+  <td style="font-weight:600">Ceph OSD CPU</td>
+  <td>2 cores</td>
+  <td class="cfg-green">5 cores</td>
+  <td class="cfg-green">5 cores</td>
+  <td>387-564m</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Sarah Bennett's recommendation; OSD CPU was not a bottleneck (&lt;2% at 4K VMs)</td>
+</tr>
+<tr style="background:#fff8e1">
+  <td style="font-weight:600">csi-rbdplugin (ctrlplugin)</td>
+  <td>1Gi</td>
+  <td class="cfg-green">8Gi *</td>
+  <td class="cfg-changed">2Gi</td>
+  <td>1,119Mi peak (PVC bypass)<br>1,532Mi peak (CDI run)</td>
+  <td><span class="verdict-update">Right-size</span></td>
+  <td>
+    8Gi was precautionary (19% utilization in CDI run).
+    At 1Gi limit, peak hit 939-1,119Mi (94% of limit, OOM risk).
+    <strong>2Gi</strong> provides headroom without waste.
+  </td>
+</tr>
+<tr>
+  <td style="font-weight:600">csi-addons-controller-mgr</td>
+  <td>512Mi</td>
+  <td class="cfg-green">2Gi</td>
+  <td class="cfg-green">2Gi</td>
+  <td>22-28Mi</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>
+    Sarah Bennett's recommendation. Measured usage at 10K was only 22-28Mi; retained per storage team guidance.
+  </td>
+</tr>
+<tr>
+  <td style="font-weight:600">Ceph MGR (x2)</td>
+  <td>operator default</td>
+  <td>operator default</td>
+  <td>operator default</td>
+  <td>501-776Mi</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>No tuning required; measured during PVC bypass 10K run</td>
+</tr>
+<tr>
+  <td style="font-weight:600">csi-rbdplugin nodeplugin (per node)</td>
+  <td>operator default</td>
+  <td>operator default</td>
+  <td>operator default</td>
+  <td>473-494Mi</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>No tuning required; measured during PVC bypass 10K run</td>
+</tr>
+<tr>
+  <td style="font-weight:600">Scheduler profile</td>
+  <td>LowNodeUtilization</td>
+  <td>Default</td>
+  <td>Default</td>
+  <td>-</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Not a bottleneck with PVC bypass; scheduling is milliseconds</td>
+</tr>
+<tr>
+  <td style="font-weight:600">API server overrides</td>
+  <td>None</td>
+  <td>None</td>
+  <td>None</td>
+  <td>0 dropped requests</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>No throttling observed at 10K with PVC bypass</td>
+</tr>
+</tbody>
+</table>
+
+<p style="font-size:12px;color:#546e7a;margin-top:4px">
+  * The 8Gi ctrlplugin limit in the original CDI 10K run was precautionary.
+  Actual peak was ~1,532Mi (19% utilization).
+</p>
+</div>
+
+<div class="section">
+<h2>KubeletConfig (Node-Level)</h2>
+<p style="font-size:13px;color:#546e7a">
+  Applied via <code>custom-kubelet-config</code> CR on both master and worker MachineConfigPools
+  (<code>custom-kubelet-config=enabled</code>). Standard CNV perf/scale tuning.
+</p>
+
+<table>
+<thead>
+<tr>
+  <th>Setting</th>
+  <th>Default</th>
+  <th>Final Recommended</th>
+  <th>Verdict</th>
+  <th>Source / Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="font-weight:600">maxPods</td>
+  <td>250</td>
+  <td class="cfg-green">1000</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Required for 10K VM density (~250+ VMs per worker on 39 workers)</td>
+</tr>
+<tr>
+  <td style="font-weight:600">nodeStatusMaxImages</td>
+  <td>50</td>
+  <td class="cfg-green">-1 (unlimited)</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Prevents kubelet from pruning image status when many virt-launcher images are present</td>
+</tr>
+<tr>
+  <td style="font-weight:600">autoSizingReserved</td>
+  <td>false</td>
+  <td class="cfg-green">true</td>
+  <td><span class="verdict-keep">Keep</span></td>
+  <td>Lets OCP auto-calculate reserved CPU/memory based on node size</td>
+</tr>
+</tbody>
+</table>
+
+<div class="callout callout-gray" style="margin-top:16px">
+<h3>custom-kubelet-config CR</h3>
+<pre style="background:#263238;color:#eceff1;padding:14px 16px;border-radius:6px;font-size:12px;line-height:1.6;overflow-x:auto;margin:0">apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: custom-kubelet-config
+spec:
+  machineConfigPoolSelector:
+    matchLabels:
+      custom-kubelet-config: enabled
+  autoSizingReserved: true
+  kubeletConfig:
+    nodeStatusMaxImages: -1
+    maxPods: 1000</pre>
+<p style="margin:10px 0 0 0;font-size:12px">
+  Label MCPs: <code>oc label mcp master custom-kubelet-config=enabled</code> and
+  <code>oc label mcp worker custom-kubelet-config=enabled</code>
+</p>
+</div>
+</div>
+
+<div class="section">
+<h2>What Changed from the Original Table</h2>
+<table>
+<thead>
+<tr><th>Setting</th><th>Original 10K CDI Run</th><th>Final Recommended</th><th>Reason</th></tr>
+</thead>
+<tbody>
+<tr>
+  <td style="font-weight:600">csi-rbdplugin (ctrlplugin)</td>
+  <td>8Gi (precautionary)</td>
+  <td class="change-down"><strong>2Gi</strong></td>
+  <td>Actual peak 939-1,532Mi. 8Gi was 5x over-provisioned; 1Gi risks OOM at 94% utilization.</td>
+</tr>
+<tr>
+  <td style="font-weight:600">csi-addons-controller-mgr</td>
+  <td>2Gi (Sarah Bennett)</td>
+  <td class="change-up"><strong>2Gi</strong> (unchanged)</td>
+  <td>Retained per Sarah Bennett's recommendation. Measured usage 22-28Mi at 10K.</td>
+</tr>
+<tr>
+  <td style="font-weight:600">All other settings</td>
+  <td>As applied</td>
+  <td class="change-up"><strong>Unchanged</strong></td>
+  <td>Ceph MON/OSD tuning, performance profile, snapshot clone strategy, and csi-addons limit validated.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-orange">
+<h3>Action Required: CSI rbdplugin Memory Limit</h3>
+<p>
+  Increase the csi-rbdplugin-ctrlplugin memory limit from <strong>1Gi to 2Gi</strong> before the next 10K run.
+  At 1Gi, peak usage reached 939-1,119Mi (94% of limit) during validation.
+  The original 8Gi recommendation from the CDI run was excessive - actual usage stays under 1.2Gi even at 10K scale.
+</p>
+</div>
+
+<div class="callout callout-blue">
+<h3>CSI Memory Projection Accuracy</h3>
+<p>
+  The preliminary CSI memory growth rate (~0.095Mi/VM) predicted ~1.6Gi at 10K VMs.
+  Actual peaks: <strong>~1,532Mi</strong> (CDI run) and <strong>~1,119Mi</strong> (PVC bypass run, fewer objects per VM).
+  Memory scales linearly with VM count and is predictable from small-scale tests.
+</p>
+</div>
+
+<div class="section">
+<h2>Source Reports</h2>
+<p style="font-size:13px;color:#546e7a">This consolidated table was derived from the following reports and agent validation work:</p>
+<ul class="source-list">
+  <li>
+    <strong><a href="10k-results-final.html">10k-results-final.html</a></strong> -
+    Original 10K CDI run. Source of the preliminary "Resource Configuration Applied for 10K Run" table.
+    Total time: 47h 30m. Batch times degraded from 181s to 1,388s.
+  </li>
+  <li>
+    <strong><a href="pvc-bypass-10k-results.html">pvc-bypass-10k-results.html</a></strong> -
+    PVC bypass 10K run. Source of measured RAM/CPU utilization at 10K.
+    Total time: 5h 25m. Flat ~93s/batch with zero degradation.
+  </li>
+  <li>
+    <strong><a href="validate-recommendations-results.html">validate-recommendations-results.html</a></strong> -
+    Post-test audit of all 10 API degradation recommendations.
+    Source of keep/adjust verdicts and the CSI rbdplugin 2Gi right-sizing recommendation.
+  </li>
+  <li>
+    <strong><a href="vm-batch-test-results.html">vm-batch-test-results.html</a></strong> -
+    Preliminary 1K batch tests. Source of CSI memory growth rate (~0.095Mi/VM) and batch size selection (50 VMs/batch).
+  </li>
+  <li>
+    <strong><a href="api-degradation-analysis-latest.html">api-degradation-analysis-latest.html</a></strong> -
+    Root cause analysis of control plane degradation. Context for why PVC bypass supersedes most tuning recommendations.
+  </li>
+</ul>
+</div>
+
+<div class="section">
+<h2>Test Context</h2>
+<table>
+<tr><td style="width:200px;font-weight:600">Cluster</td><td>f04-h10-000-r640.rdu2.scalelab.redhat.com</td></tr>
+<tr><td style="font-weight:600">Nodes</td><td>42 total (39 workers)</td></tr>
+<tr><td style="font-weight:600">OSDs</td><td>21</td></tr>
+<tr><td style="font-weight:600">ODF Version</td><td>4.21.4 - 4.21.6</td></tr>
+<tr><td style="font-weight:600">CNV Version</td><td>4.22.0</td></tr>
+<tr><td style="font-weight:600">Storage Class</td><td>ocs-storagecluster-ceph-rbd-virtualization</td></tr>
+<tr><td style="font-weight:600">Golden Image</td><td>Alpine containerdisk 256MiB (1Gi PVC)</td></tr>
+<tr><td style="font-weight:600">Batch Size</td><td>50 VMs/batch (validated optimal)</td></tr>
+</table>
+</div>
+
+<div class="callout callout-gray">
+<h3>Provisioning Approach Note</h3>
+<p>
+  Resource tuning alone does not fix the 10K provisioning bottleneck.
+  The CDI controller serializes DataVolume clone operations, causing batch times to grow from 181s to 1,388s.
+  <strong>PVC bypass</strong> (pre-creating PVCs from VolumeSnapshot, using <code>persistentVolumeClaim</code> in VM spec)
+  eliminates this bottleneck and is the primary recommendation for 10K scale.
+  See <a href="pvc-bypass-10k-results.html">pvc-bypass-10k-results.html</a> and
+  <a href="cdi-clone-proof.html">cdi-clone-proof.html</a> for details.
+</p>
+</div>
+
+<div class="footer">
+  <p>Generated: 2026-06-11 | OCP Health Crew Performance Reports</p>
+  <p>Supersedes the resource configuration table in <a href="10k-results-final.html">10k-results-final.html</a></p>
+</div>
+
+</div>
+</body>
+</html>
