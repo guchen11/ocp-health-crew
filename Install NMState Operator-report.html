@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Install NMState Operator - cloud35</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --text: #e4e7ed;
+      --muted: #9aa3b2;
+      --accent: #4f8ff7;
+      --ok: #3ecf8e;
+      --warn: #f0b429;
+      --card: #171a22;
+      --border: #2a3040;
+      --code-bg: #0b0d12;
+      --hover: #1e2430;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      color: var(--accent);
+    }
+    .meta { color: var(--muted); font-size: 0.95rem; }
+    h2 {
+      margin: 28px 0 12px;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    p { margin: 0 0 12px; }
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ok);
+      padding: 16px 18px;
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: #1a2030;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    tr:hover td { background: var(--hover); }
+    .status-ok { color: var(--ok); font-weight: 600; }
+    .status-warn { color: var(--warn); font-weight: 600; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.88rem;
+    }
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      color: #d7dde8;
+    }
+    ul { margin: 8px 0 16px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Install NMState Operator</h1>
+      <div class="meta">cloud35 · 2026-12-28 · Bastion: aa37-h05-000-r740xd.rdu3.labs.perfscale.redhat.com</div>
+    </header>
+
+    <section>
+      <h2>Executive Summary</h2>
+      <div class="summary">
+        <p>Kubernetes NMState Operator was installed on <strong>cloud35</strong> from catalog <code>cs-redhat-operator-index-v5-0</code> (stable channel, Manual approval). The <code>nmstate</code> CR is Available; handler DaemonSet pods and NodeNetworkState objects cover all 8 Ready nodes with interface data reporting. No NodeNetworkConfigurationPolicy was created.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Prerequisites</h2>
+      <table>
+        <thead>
+          <tr><th>Check</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Cluster nodes Ready</td><td class="status-ok">8/8 Ready</td></tr>
+          <tr><td>Kubeconfig</td><td class="status-ok">/root/mno/auth/kubeconfig</td></tr>
+          <tr><td>Prior NMState install</td><td>Not present (fresh install)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Installation Results</h2>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Value</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Namespace</td>
+            <td><code>openshift-nmstate</code></td>
+            <td class="status-ok">Active</td>
+          </tr>
+          <tr>
+            <td>OperatorGroup</td>
+            <td><code>kubernetes-nmstate-operator</code></td>
+            <td class="status-ok">Created</td>
+          </tr>
+          <tr>
+            <td>Subscription</td>
+            <td>channel=stable, source=<code>cs-redhat-operator-index-v5-0</code>, approval=Manual</td>
+            <td class="status-ok">Resolved</td>
+          </tr>
+          <tr>
+            <td>InstallPlan</td>
+            <td><code>install-ws7v4</code></td>
+            <td class="status-ok">Approved</td>
+          </tr>
+          <tr>
+            <td>CSV</td>
+            <td><code>kubernetes-nmstate-operator.5.0.0-202612101541</code></td>
+            <td class="status-ok">Succeeded</td>
+          </tr>
+          <tr>
+            <td>NMState instance</td>
+            <td><code>nmstate</code></td>
+            <td class="status-ok">Available=True, Degraded=False</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Verification</h2>
+      <table>
+        <thead>
+          <tr><th>Check</th><th>Result</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Operator pods Running</td>
+            <td class="status-ok">13</td>
+            <td>operator, webhook×2, metrics, console-plugin, handlers×8</td>
+          </tr>
+          <tr>
+            <td>Handler DaemonSet</td>
+            <td class="status-ok">8/8 Running</td>
+            <td>One pod per node</td>
+          </tr>
+          <tr>
+            <td>NodeNetworkState (nns)</td>
+            <td class="status-ok">8/8</td>
+            <td>All nodes reporting currentState</td>
+          </tr>
+          <tr>
+            <td>Sample interfaces (aa37-h01)</td>
+            <td class="status-ok">Present</td>
+            <td>br-ex, br-int, eno1np0, ens7f0np0, lo, ovn-k8s-mp0, …</td>
+          </tr>
+          <tr>
+            <td>Overall verification</td>
+            <td class="status-ok">PASS</td>
+            <td>All nodes reporting network state</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Execution Notes</h2>
+      <ul>
+        <li>Default Subscription source <code>redhat-operators</code> does not exist on this cluster (CatalogSources: <code>cs-redhat-operator-index-v4-19</code>, <code>cs-redhat-operator-index-v5-0</code>).</li>
+        <li>Subscription was patched to <code>cs-redhat-operator-index-v5-0</code>; InstallPlan then appeared and was approved.</li>
+        <li>No existing node network configuration was modified. No NNCP was created.</li>
+      </ul>
+      <p>Markdown report: <code>/home/fedora/lab-reports/nmstate-report-cloud35.md</code></p>
+    </section>
+
+    <section>
+      <h2>Summary Block</h2>
+      <pre>NMState Operator Installation Complete
+----------------------------------------
+Namespace:            openshift-nmstate
+Channel:              stable
+Catalog source:       cs-redhat-operator-index-v5-0
+Install approval:     Manual
+CSV:                  kubernetes-nmstate-operator.5.0.0-202612101541
+NMState instance:     nmstate (Available)
+
+Operator pods:        13 running
+Handler DaemonSet:    8 pods (one per node)
+NodeNetworkState:     8 nodes reporting
+
+Verification:         PASS - all nodes reporting network state
+
+Next steps:
+  - Create NodeNetworkConfigurationPolicy (NNCP) to configure node interfaces
+  - Use NodeNetworkState (nns) to inspect current network config on any node
+  - Example: oc get nns &lt;node-name&gt; -o yaml</pre>
+    </section>
+
+    <footer>
+      Generated 2026-12-28T13:23:00Z · Session: Install NMState Operator · cloud35
+    </footer>
+  </div>
+</body>
+</html>
