@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Host Topology Report - cloud31</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --text: #e4e7ed;
+    --muted: #9aa3b2;
+    --accent: #4f8ff7;
+    --border: #2a3040;
+    --header-bg: #1a1f2e;
+    --ok: #3ecf8e;
+    --warn: #f0b429;
+    --fail: #f07178;
+    --code-bg: #161b26;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-size: 0.95rem; }
+  h2 {
+    font-size: 1.2rem;
+    color: var(--accent);
+    margin: 28px 0 12px;
+  }
+  p { margin: 0 0 12px; }
+  .summary {
+    background: var(--header-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 10px 0 18px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  th { background: var(--header-bg); }
+  tr:hover td { background: #151a24; }
+  code, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+  .ok { color: var(--ok); font-weight: 600; }
+  .fail { color: var(--fail); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Lab Host Topology Report</h1>
+  <div class="meta">cloud31 &middot; Scale Lab RDU2 &middot; 2026-12-29 11:11 UTC</div>
+</header>
+
+<section>
+  <h2>Executive summary</h2>
+  <div class="summary">
+    <p>Allocation <strong>cloud31</strong> (CNV SDS / MTV Storage Offload - take 2, SCALELAB-6558) has 9 Dell PowerEdge R640s. Foreman lists all 9 as RHEL 9.4; wiki ocpinventory returned 401 so the host list came from Foreman.</p>
+    <p>Only <code>f06-h33-000-r640</code> answers SSH (1/9). The other eight are powered On with healthy iDRACs and lab NIC link up, but ICMP and TCP/22 to the Foreman lab IP time out. Hardware inventory for those hosts is from Redfish, not the OS.</p>
+    <p>Three profiles: 3x Gold 5218 + NVMe, 3x Gold 6230 storage-rich, 3x Gold 6230 OS-only (boot disk, no NVMe). No OCP roles assigned.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Allocation</h2>
+  <table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Cloud</td><td>cloud31</td></tr>
+    <tr><td>Purpose</td><td>CNV SDS / MTV Storage Offload - take 2</td></tr>
+    <tr><td>Lab family</td><td>scalelab_rdu2</td></tr>
+    <tr><td>Ticket</td><td>SCALELAB-6558</td></tr>
+    <tr><td>Host count</td><td>9 (matches email)</td></tr>
+    <tr><td>Assignment</td><td class="mono">wiki.scalelab.redhat.com/assignments/#cloud31</td></tr>
+    <tr><td>Foreman user</td><td>cloud31</td></tr>
+    <tr><td>Cluster state</td><td>pre-deploy</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Reachability</h2>
+  <table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>SSH</td><td><span class="fail">1/9</span> (only f06-h33)</td></tr>
+    <tr><td>BMC / Redfish</td><td><span class="ok">9/9</span> Power On, Health OK</td></tr>
+    <tr><td>Unreachable SSH</td><td class="mono">f02-h18, f05-h33, f06-h32, f06-h35, f06-h36, f29-h02, f29-h09, f29-h11</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Profiles</h2>
+  <table>
+    <tr><th>Profile</th><th>CPU</th><th>Thr</th><th>RAM</th><th>Disks</th><th>N</th></tr>
+    <tr><td>R640-A</td><td>2x Gold 5218</td><td>64</td><td>192 GiB</td><td>446.6G + 2.9T PM1725b</td><td>3</td></tr>
+    <tr><td>R640-B</td><td>2x Gold 6230</td><td>80</td><td>384 GiB</td><td>446.6G + 2x1.7T + 2.9T NVMe</td><td>3</td></tr>
+    <tr><td>R640-C</td><td>2x Gold 6230</td><td>80</td><td>384 GiB</td><td>446.6G only (OS-only)</td><td>3</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Capacity</h2>
+  <table>
+    <tr><th>Metric</th><th>Total</th></tr>
+    <tr><td>CPU threads</td><td>672</td></tr>
+    <tr><td>RAM</td><td>~2.81 TiB</td></tr>
+    <tr><td>NVMe</td><td>6 x 2.9T</td></tr>
+    <tr><td>OS-only hosts</td><td>3 (f29-h02, f29-h09, f29-h11)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Findings</h2>
+  <table>
+    <tr><th>Severity</th><th>Finding</th></tr>
+    <tr><td class="fail">FAIL</td><td>8/9 hosts have no SSH or ICMP on the lab IP despite BMC On and NIC LinkUp.</td></tr>
+    <tr><td class="warn">WARN</td><td>Wiki instack JSON 401; inventory from Foreman owner=cloud31.</td></tr>
+    <tr><td class="warn">WARN</td><td>SKU mix (5218 vs 6230) and OS-only f29 trio with no NVMe.</td></tr>
+    <tr><td class="ok">INFO</td><td>BIOS uniform 2.27.0. Lab NIC is not eno3 (Scale Lab: I350 1GbE or Broadcom 25G).</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Deliverable</h2>
+  <pre>Full report: /home/fedora/lab-reports/lab-topology-cloud31.md
+Next step: Run Lab Deployment Planner for role split and usage model.</pre>
+</section>
+
+<footer>
+  Generated 2026-12-29 11:11 UTC &middot; Session: Lab Host Topology Report
+</footer>
+</div>
+</body>
+</html>
