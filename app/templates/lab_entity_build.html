@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Build Lab Entity - CNV HealthCrew AI{% endblock %}
+{% block body_class %}le-am-page{% endblock %}
 
 {% block breadcrumb %}
 <span>›</span>
@@ -10,6 +11,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/lab-entities.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lab-entities-detail.css') }}">
 {% endblock %}
 
 {% block content %}

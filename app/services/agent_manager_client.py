@@ -147,7 +147,11 @@ def launch_topology_report(
 def absolute_am_url(path: str | None) -> str:
     if not path:
         return ""
-    if path.startswith("http://") or path.startswith("https://"):
-        return path
     public = agent_manager_settings()["public_url"]
+    if path.startswith("http://") or path.startswith("https://"):
+        # AM sometimes stamps localhost into absolute URLs; rewrite to public.
+        for local in ("http://127.0.0.1:8080", "http://localhost:8080"):
+            if path.startswith(local):
+                return public + path[len(local):]
+        return path
     return f"{public}{path}"

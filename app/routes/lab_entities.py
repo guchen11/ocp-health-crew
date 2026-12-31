@@ -33,6 +33,11 @@ def _enrich_entities(entities: list[dict]) -> list[dict]:
         for doc in entity.get("key_docs") or []:
             doc["view_url"] = absolute_am_url(doc.get("view_url"))
             doc["html_url"] = absolute_am_url(doc.get("html_url"))
+        for phase in entity.get("phases") or []:
+            for doc in phase.get("docs") or []:
+                doc["view_url"] = absolute_am_url(doc.get("view_url"))
+                doc["html_url"] = absolute_am_url(doc.get("html_url"))
+                doc["paste_url"] = absolute_am_url(doc.get("paste_url"))
     return entities
 
 

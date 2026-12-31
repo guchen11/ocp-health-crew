@@ -93,7 +93,7 @@
     </style>
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
     <header class="header">
         <div class="header-inner">
             <a href="/" class="logo">
