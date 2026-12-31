@@ -559,6 +559,7 @@ def main():
             "disk-hotplug", "nic-hotplug",
             "minimal-resources", "large-disk", "high-memory",
             "per-host-density", "direct-snapshot-density",
+            "snapshot-clone-density",
             "virt-capacity-benchmark",
         ]
 

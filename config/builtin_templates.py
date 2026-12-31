@@ -6,6 +6,7 @@ Each scenario has a sanity (quick validation) and full (regression) variant.
 Values for full templates sourced from the CNV 4.22 regression test report.
 """
 
+from config.builtin_density_templates import DENSITY_TEMPLATES
 from config.template_builder import build_template as _tpl
 from config.windows_templates import WINDOWS_TEMPLATES
 
@@ -372,51 +373,7 @@ BUILTIN_TEMPLATES = [
         },
     ),
 
-    # ─── Direct Snapshot Density (CNV-104705) ──────────────────────────────
-    _tpl(
-        name='Sanity - Direct Snapshot Density',
-        description='2 VMs via VolumeSnapshot PVC dataSource (no CDI hot path).',
-        icon='📸', mode='sanity', tests=['direct-snapshot-density'], timeout='30m',
-        env_vars={
-            'direct_snapshot_density.vmsPerNamespace': '2',
-            'direct_snapshot_density.namespaceCount': '1',
-            'direct_snapshot_density.scaleMode': 'multi-node',
-            'direct_snapshot_density.percentage_of_vms_to_validate': '100',
-            'direct_snapshot_density.max_ssh_retries': '8',
-            'direct_snapshot_density.vmMemory': '256Mi',
-            'direct_snapshot_density.vmCpuRequest': '100m',
-            'direct_snapshot_density.vmCpuLimit': '1000m',
-            'direct_snapshot_density.sourceStorageSize': '5120',
-            'direct_snapshot_density.vmStorageSize': '5120',
-            'direct_snapshot_density.volumeSnapshotClassName': (
-                'ocs-storagecluster-rbdplugin-snapclass'
-            ),
-            'maxWaitTimeout': '15m',
-            'jobPause': '10s',
-        },
-    ),
-    _tpl(
-        name='Full - Direct Snapshot Density',
-        description='20 VMs via VolumeSnapshot PVC dataSource (no CDI hot path).',
-        icon='📸', mode='full', tests=['direct-snapshot-density'], timeout='3h',
-        env_vars={
-            'direct_snapshot_density.vmsPerNamespace': '20',
-            'direct_snapshot_density.namespaceCount': '1',
-            'direct_snapshot_density.scaleMode': 'multi-node',
-            'direct_snapshot_density.percentage_of_vms_to_validate': '25',
-            'direct_snapshot_density.max_ssh_retries': '16',
-            'direct_snapshot_density.vmMemory': '256Mi',
-            'direct_snapshot_density.vmCpuRequest': '100m',
-            'direct_snapshot_density.vmCpuLimit': '1000m',
-            'direct_snapshot_density.sourceStorageSize': '5120',
-            'direct_snapshot_density.vmStorageSize': '5120',
-            'direct_snapshot_density.volumeSnapshotClassName': (
-                'ocs-storagecluster-rbdplugin-snapclass'
-            ),
-            'maxWaitTimeout': '2h',
-            'jobPause': '1m',
-        },
-    ),
+    *DENSITY_TEMPLATES,
 
     # ─── Requested IP on Primary UDN ───────────────────────────────────────
     _tpl(
