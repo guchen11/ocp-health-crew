@@ -104,11 +104,11 @@ def get_report_content(report_id: str) -> dict:
 
 
 def get_report_html(report_id: str) -> str:
-    """Fetch Agent Manager rendered HTML for a saved report."""
+    """Fetch Agent Manager rendered HTML for a saved report (embed mode)."""
     am = agent_manager_settings()
     url = f"{am['url']}/saved-reports/{report_id}/html"
     try:
-        resp = requests.get(url, timeout=30)
+        resp = requests.get(url, params={"embed": "1"}, timeout=30)
     except requests.RequestException as exc:
         raise AgentManagerError(
             f"Could not fetch report HTML from Agent Manager: {exc}. "
