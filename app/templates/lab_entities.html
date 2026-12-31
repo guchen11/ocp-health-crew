@@ -224,15 +224,26 @@
         <section class="le-panel">
             <div class="le-panel-head">
                 <span>Topology report</span>
-                {% if report and report.html_url %}
-                <a href="{{ report.html_url }}" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-weight:600;">Open HTML in AM</a>
-                {% endif %}
+                <span style="display:flex;gap:12px;align-items:center;">
+                    {% if report_html_url %}
+                    <a href="{{ report_html_url }}" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-weight:600;">Open HTML</a>
+                    {% endif %}
+                    {% if report and report.html_url %}
+                    <a href="{{ report.html_url }}" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-weight:600;">Open in AM</a>
+                    {% endif %}
+                </span>
             </div>
             <div class="le-panel-body">
                 {% if not report %}
                 <p style="margin:0;color:var(--am-muted);">No topology report saved for this entity yet.</p>
-                {% elif report.read_error %}
+                {% elif report.read_error and not report_html_url %}
                 <div class="le-alert le-alert-error" style="margin:0;">{{ report.read_error }}</div>
+                {% elif report_html_url %}
+                <iframe
+                    class="le-report-frame"
+                    title="Topology report HTML"
+                    src="{{ report_html_url }}"
+                    loading="lazy"></iframe>
                 {% else %}
                 <pre class="le-report">{{ report.content }}</pre>
                 {% endif %}

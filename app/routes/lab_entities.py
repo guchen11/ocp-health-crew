@@ -1,5 +1,5 @@
 """Lab Entity pages - HealthCrew UI over Agent Manager lab topology."""
-from flask import flash, redirect, render_template, request, url_for
+from flask import Response, flash, redirect, render_template, request, url_for
 from flask_login import login_required
 
 from app.decorators import operator_required
@@ -11,6 +11,7 @@ from app.services.agent_manager_client import (
     agent_manager_settings,
     get_lab_entity,
     get_report_content,
+    get_report_html,
     launch_topology_report,
     list_lab_entities,
 )
@@ -69,6 +70,7 @@ def lab_entities_list():
         selected=None,
         entity=None,
         report=None,
+        report_html_url=None,
         cloud_name=None,
         error=error,
         am=agent_manager_settings(),
@@ -168,6 +170,21 @@ def lab_entity_build():
     )
 
 
+@dashboard_bp.route("/lab-entities/reports/<report_id>/html")
+@login_required
+def lab_entity_report_html(report_id):
+    """Proxy Agent Manager rendered topology HTML into HealthCrew."""
+    try:
+        html = get_report_html(report_id)
+    except AgentManagerError as exc:
+        return Response(
+            f"<html><body><h1>Report unavailable</h1><p>{exc}</p></body></html>",
+            status=exc.status_code or 502,
+            mimetype="text/html",
+        )
+    return Response(html, mimetype="text/html")
+
+
 @dashboard_bp.route("/lab-entities/<cloud_name>")
 @login_required
 def lab_entity_detail(cloud_name):
@@ -185,9 +202,11 @@ def lab_entity_detail(cloud_name):
         error = str(exc)
 
     selected = cloud_name
-    if entities and not any(e["cloud_name"] == cloud_name for e in entities):
-        # Keep sidebar populated even if this cloud is missing from summary list.
-        pass
+    report_html_url = None
+    if report and report.get("id"):
+        report_html_url = url_for(
+            "dashboard.lab_entity_report_html", report_id=report["id"]
+        )
 
     return render_template(
         "lab_entities.html",
@@ -196,6 +215,7 @@ def lab_entity_detail(cloud_name):
         selected=selected,
         entity=entity,
         report=report,
+        report_html_url=report_html_url,
         cloud_name=cloud_name,
         error=error,
         am=am,

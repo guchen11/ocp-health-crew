@@ -718,6 +718,16 @@
     font-family: var(--am-mono);
 }
 
+.le-report-frame {
+    display: block;
+    width: 100%;
+    min-height: 70vh;
+    height: 75vh;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: #fff;
+}
+
 .le-form-grid { display: grid; gap: 16px; }
 .le-form-row {
     display: grid;

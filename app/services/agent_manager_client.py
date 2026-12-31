@@ -103,6 +103,25 @@ def get_report_content(report_id: str) -> dict:
     return _request("GET", f"/api/lab-entities/reports/{report_id}/content")
 
 
+def get_report_html(report_id: str) -> str:
+    """Fetch Agent Manager rendered HTML for a saved report."""
+    am = agent_manager_settings()
+    url = f"{am['url']}/saved-reports/{report_id}/html"
+    try:
+        resp = requests.get(url, timeout=30)
+    except requests.RequestException as exc:
+        raise AgentManagerError(
+            f"Could not fetch report HTML from Agent Manager: {exc}. "
+            "Check AGENT_MANAGER_URL and that AM is running."
+        ) from exc
+    if resp.status_code >= 400:
+        raise AgentManagerError(
+            f"Agent Manager report HTML error ({resp.status_code})",
+            status_code=resp.status_code,
+        )
+    return resp.text
+
+
 def launch_topology_report(
     variables: dict[str, str],
     model: str | None = None,
