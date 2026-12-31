@@ -49,6 +49,12 @@ DEFAULT_USER = os.getenv("RH_LAB_USER", "root")
 DEFAULT_KEY_PATH = os.getenv("SSH_KEY_PATH")
 DEFAULT_KUBECONFIG = "/home/kni/clusterconfigs/auth/kubeconfig"
 DEFAULT_CNV_PATH = "/home/kni/git/cnv-scenarios"
+# Prefer working remote kubeconfig (performancelab MNO vs scalelab kni layouts).
+KUBECONFIG_CANDIDATES = (
+    "/root/mno/auth/kubeconfig",
+    "/home/kni/clusterconfigs/auth/kubeconfig",
+    "/root/kubeconfig",
+)
 
 # ── ANSI colours (for console output) ────────────────────────────────────────
 BOLD = "\033[1m"
@@ -101,6 +107,47 @@ def connect_ssh(host, user, key_path):
     client.connect(**connect_kwargs)
     log(f"{GREEN}Connected to {user}@{host}{RESET}")
     return client
+
+
+def resolve_kubeconfig(client, preferred):
+    """Return a remote kubeconfig path that exists and can list nodes.
+
+    Scalelab bastions often use /home/kni/clusterconfigs/auth/kubeconfig.
+    Performancelab MNO bastions use /root/mno/auth/kubeconfig.
+    """
+    import shlex
+
+    candidates = []
+    if preferred:
+        candidates.append(preferred)
+    for path in KUBECONFIG_CANDIDATES:
+        if path not in candidates:
+            candidates.append(path)
+
+    for path in candidates:
+        quoted = shlex.quote(path)
+        stdin, stdout, stderr = client.exec_command(
+            f'test -f {quoted} || exit 1; '
+            f'export KUBECONFIG={quoted}; '
+            f'oc get nodes --no-headers 2>/dev/null | head -1',
+            timeout=30,
+        )
+        out = stdout.read().decode().strip()
+        err = stderr.read().decode().strip()
+        if out:
+            if path != preferred:
+                log(f"{YELLOW}Using kubeconfig {path} "
+                    f"(preferred {preferred} unavailable or empty){RESET}")
+            else:
+                log(f"{GREEN}Using kubeconfig {path}{RESET}")
+            return path
+        if err:
+            log(f"  kubeconfig probe {path}: no nodes ({err[:120]})")
+        else:
+            log(f"  kubeconfig probe {path}: missing or empty")
+
+    log(f"{YELLOW}No working kubeconfig found; falling back to {preferred}{RESET}")
+    return preferred
 
 
 def cleanup_stale_namespaces(client, kubeconfig):
@@ -451,6 +498,8 @@ def main():
         log(f"{RED}SSH connection failed: {e}{RESET}")
         sys.exit(1)
 
+    args.kubeconfig = resolve_kubeconfig(client, args.kubeconfig)
+
     # ── Check if this is a custom script scenario ──────────────────────
     _is_custom = _get_custom_script(args.tests) is not None
 
@@ -509,7 +558,8 @@ def main():
             "cpu-limits", "memory-limits", "disk-limits",
             "disk-hotplug", "nic-hotplug",
             "minimal-resources", "large-disk", "high-memory",
-            "per-host-density", "virt-capacity-benchmark",
+            "per-host-density", "direct-snapshot-density",
+            "virt-capacity-benchmark",
         ]
 
     summaries = fetch_results_summary(client, args.cnv_path, test_list, args.mode)
