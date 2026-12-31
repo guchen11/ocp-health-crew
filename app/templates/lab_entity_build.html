@@ -85,6 +85,9 @@
                         </div>
                     </div>
 
+                    {% if return_cloud %}
+                    <input type="hidden" name="return_cloud" value="{{ return_cloud }}">
+                    {% endif %}
                     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                         <button type="submit" class="le-btn le-btn-primary">Launch on Agent Manager</button>
                         <span class="le-hint" style="margin:0;">AM: {{ am.url }}</span>

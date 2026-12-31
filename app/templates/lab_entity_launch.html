@@ -41,7 +41,11 @@
                 {% if result.session_url %}
                 <a class="le-btn le-btn-primary" href="{{ result.session_url }}" target="_blank" rel="noopener">Open agent session</a>
                 {% endif %}
+                {% if return_cloud %}
+                <a class="le-btn" href="{{ url_for('dashboard.lab_entity_detail', cloud_name=return_cloud) }}">Back to {{ return_cloud }}</a>
+                {% else %}
                 <a class="le-btn" href="{{ url_for('dashboard.lab_entities_list') }}">Back to Lab Entities</a>
+                {% endif %}
             </div>
         </div>
     </section>
