@@ -76,6 +76,11 @@ class Config:
     FLASK_HOST = os.getenv("FLASK_HOST", "0.0.0.0")
     FLASK_PORT = int(os.getenv("FLASK_PORT", "5000"))
     DASHBOARD_BASE_URL = os.getenv("DASHBOARD_BASE_URL", "http://10.46.254.144:5000")
+    # Agent Manager (lab manager) - same VM by default; do not point at remote outskirts blindly
+    AGENT_MANAGER_URL = os.getenv("AGENT_MANAGER_URL", "http://127.0.0.1:8080")
+    AGENT_MANAGER_PUBLIC_URL = os.getenv(
+        "AGENT_MANAGER_PUBLIC_URL", "http://10.46.254.144:8080"
+    )
     FLASK_DEBUG = False
     
     # Build Configuration

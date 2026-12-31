@@ -97,6 +97,11 @@ DEFAULT_SETTINGS = {
     'thresholds': DEFAULT_THRESHOLDS,
     'ssh': {'host': '', 'user': 'root'},
     'ai': {'model': 'ollama/llama3.2:3b', 'url': 'http://localhost:11434'},
+    'agent_manager': {
+        'url': 'http://127.0.0.1:8080',
+        'public_url': 'http://10.46.254.144:8080',
+        'default_model': 'enmaas/rits/zai-org/glm-5-3',
+    },
     'jira': {'projects': ['CNV', 'OCPBUGS', 'ODF'], 'scan_days': 30, 'bug_limit': 50},
     'cnv': _DEFAULT_CNV_SETTINGS,
 }
@@ -412,5 +417,6 @@ from . import perf_report_editor  # noqa: F401
 
 from . import operators_api  # noqa: F401
 from . import deployer_api  # noqa: F401
+from . import lab_entities  # noqa: F401
 
 from .build_executor import start_build

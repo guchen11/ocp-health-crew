@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Lab Entity Launch - CNV HealthCrew AI{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('dashboard.lab_entities_list') }}" style="color:var(--text-secondary);text-decoration:none;">&larr; Lab Entities</a>
+</div>
+
+<div class="card">
+    <div class="card-header">Agent launched</div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+        <p style="margin:0;">
+            Agent Manager is running <strong>{{ result.name }}</strong>
+            (status: {{ result.status }}, model: <code>{{ result.model }}</code>).
+        </p>
+        <p style="margin:0;color:var(--text-secondary);font-size:13px;">
+            When the Topology Report finishes and is saved with a cloud name, the entity card
+            appears here automatically (same data as AM Lab Topology).
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            {% if result.session_url %}
+            <a class="btn btn-primary" href="{{ result.session_url }}" target="_blank" rel="noopener">Open agent session</a>
+            {% endif %}
+            <a class="btn btn-secondary" href="{{ url_for('dashboard.lab_entities_list') }}">Back to Lab Entities</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

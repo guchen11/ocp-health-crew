@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ cloud_name }} - Lab Entity - CNV HealthCrew AI{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px;">
+    <a href="{{ url_for('dashboard.lab_entities_list') }}" style="color:var(--text-secondary);text-decoration:none;">&larr; Lab Entities</a>
+</div>
+
+{% if error %}
+<div class="card" style="border-color:#f87171;margin-bottom:20px;">
+    <div class="card-body">
+        <strong>Could not load entity</strong>
+        <p style="margin:8px 0 0 0;color:var(--text-secondary);">{{ error }}</p>
+    </div>
+</div>
+{% elif not entity %}
+<div class="card"><div class="card-body">Entity not found: {{ cloud_name }}</div></div>
+{% else %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
+    <div>
+        <h1 style="margin:0 0 8px 0;">{{ entity.cloud_name }}</h1>
+        <p style="margin:0;color:var(--text-secondary);">
+            Completeness {{ entity.completeness }}/{{ entity.total }}
+            {% if entity.is_ready %} · Ready{% endif %}
+        </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        {% if current_user.is_authenticated and current_user.is_operator %}
+        <a href="{{ url_for('dashboard.lab_entity_build') }}" class="btn btn-primary">Refresh topology</a>
+        {% endif %}
+        {% if entity.am_card_url %}
+        <a href="{{ entity.am_card_url }}" class="btn btn-secondary" target="_blank" rel="noopener">Open in Agent Manager</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-header">Summary</div>
+    <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;font-size:14px;">
+        <div><div style="color:var(--text-secondary);font-size:12px;">Owner</div>{{ entity.owner or '—' }}</div>
+        <div><div style="color:var(--text-secondary);font-size:12px;">Purpose</div>{{ entity.purpose or '—' }}</div>
+        <div><div style="color:var(--text-secondary);font-size:12px;">OCP</div>{{ entity.env.ocp_version or '—' }}</div>
+        <div><div style="color:var(--text-secondary);font-size:12px;">Type</div>{{ entity.env.cluster_type or '—' }}</div>
+        <div><div style="color:var(--text-secondary);font-size:12px;">Lab</div>{{ entity.env.lab or '—' }}</div>
+        <div><div style="color:var(--text-secondary);font-size:12px;">Bastion</div>{{ entity.bastion_fqdn or entity.env.bastion or '—' }}</div>
+        <div><div style="color:var(--text-secondary);font-size:12px;">Console</div>
+            {% if entity.console_url %}
+            <a href="{{ entity.console_url }}" target="_blank" rel="noopener">{{ entity.console_url | truncate(40, True) }}</a>
+            {% else %}—{% endif %}
+        </div>
+        <div><div style="color:var(--text-secondary);font-size:12px;">kubeadmin</div>{{ 'present' if entity.has_kubeadmin else '—' }}</div>
+    </div>
+</div>
+
+{% if entity.phases %}
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-header">Phases</div>
+    <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px;">
+        {% for p in entity.phases %}
+        <span style="font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);">
+            {{ p.name }}: {{ p.filled }}/{{ p.total }}{% if p.complete %} ✓{% endif %}
+        </span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if entity.key_docs %}
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-header">Key documents</div>
+    <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px;">
+        {% for doc in entity.key_docs %}
+        <a class="btn btn-secondary" href="{{ doc.html_url or doc.view_url }}" target="_blank" rel="noopener">
+            {{ doc.report_type }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">Topology report (full)</div>
+    <div class="card-body">
+        {% if not report %}
+        <p style="margin:0;color:var(--text-secondary);">No topology report saved for this entity yet.</p>
+        {% elif report.read_error %}
+        <p style="margin:0;color:#f87171;">{{ report.read_error }}</p>
+        {% else %}
+        <pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.45;max-height:70vh;overflow:auto;background:var(--bg);padding:16px;border-radius:8px;border:1px solid var(--border);">{{ report.content }}</pre>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

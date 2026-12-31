@@ -25,6 +25,12 @@ from app.routes import (
     save_settings,
 )
 
+_DEFAULT_AM = DEFAULT_SETTINGS.get('agent_manager', {
+    'url': 'http://127.0.0.1:8080',
+    'public_url': 'http://10.46.254.144:8080',
+    'default_model': 'enmaas/rits/zai-org/glm-5-3',
+})
+
 def _send_cnv_email_report(recipient, build_num, build_name, status, status_text,
                             duration, checks, options, output, cnv_results=None,
                             cluster_info=None):
@@ -247,6 +253,17 @@ def settings_page():
                 'model': request.form.get('ollama_model', 'ollama/llama3.2:3b').strip(),
                 'url': request.form.get('ollama_url', 'http://localhost:11434').strip()
             },
+            'agent_manager': {
+                'url': request.form.get(
+                    'am_url', 'http://127.0.0.1:8080'
+                ).strip() or 'http://127.0.0.1:8080',
+                'public_url': request.form.get(
+                    'am_public_url', 'http://10.46.254.144:8080'
+                ).strip() or 'http://10.46.254.144:8080',
+                'default_model': request.form.get(
+                    'am_default_model', 'enmaas/rits/zai-org/glm-5-3'
+                ).strip() or 'enmaas/rits/zai-org/glm-5-3',
+            },
             'jira': {
                 'projects': [p.strip() for p in request.form.get('jira_projects', 'CNV, OCPBUGS, ODF').split(',')],
                 'scan_days': int(request.form.get('jira_scan_days', 30)),
@@ -300,6 +317,7 @@ def settings_page():
                            ssh_config=ssh_config,
                            saved_hosts=saved_hosts,
                            ai_config=settings.get('ai', {'model': 'ollama/llama3.2:3b', 'url': 'http://localhost:11434'}),
+                           am_config=settings.get('agent_manager', _DEFAULT_AM),
                            jira_config=settings.get('jira', {'projects': ['CNV', 'OCPBUGS', 'ODF'], 'scan_days': 30, 'bug_limit': 50}),
                            cnv_config=cnv_config,
                            cnv_global_vars=CNV_GLOBAL_VARIABLES,

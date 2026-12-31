@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Lab Entities - CNV HealthCrew AI{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
+    <div>
+        <h1 style="margin:0 0 8px 0;">Lab Entities</h1>
+        <p style="margin:0;color:var(--text-secondary);">
+            Live view from Agent Manager (lab manager). Build uses free EnMaaS via OpenCode.
+        </p>
+    </div>
+    {% if current_user.is_authenticated and current_user.is_operator %}
+    <a href="{{ url_for('dashboard.lab_entity_build') }}" class="btn btn-primary">Build lab entity</a>
+    {% endif %}
+</div>
+
+{% if error %}
+<div class="card" style="border-color:#f87171;margin-bottom:20px;">
+    <div class="card-body">
+        <strong>Could not load entities from Agent Manager</strong>
+        <p style="margin:8px 0 0 0;color:var(--text-secondary);">{{ error }}</p>
+        <p style="margin:8px 0 0 0;font-size:13px;color:var(--text-secondary);">
+            Configured AM URL: <code>{{ am.url }}</code>
+        </p>
+    </div>
+</div>
+{% elif not entities %}
+<div class="card">
+    <div class="card-body">
+        <p style="margin:0;">No lab entities yet.</p>
+        <p style="margin:8px 0 0 0;color:var(--text-secondary);">
+            Build one here, or create a Topology Report in Agent Manager.
+        </p>
+    </div>
+</div>
+{% else %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;">
+    {% for e in entities %}
+    <div class="card" style="margin:0;">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <a href="{{ url_for('dashboard.lab_entity_detail', cloud_name=e.cloud_name) }}" style="text-decoration:none;color:inherit;font-weight:700;">
+                {{ e.cloud_name }}
+            </a>
+            {% if e.is_ready %}
+            <span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(52,211,153,0.15);color:#34d399;">Ready</span>
+            {% else %}
+            <span style="font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(251,191,36,0.15);color:#fbbf24;">
+                {{ e.completeness }}/{{ e.total }}
+            </span>
+            {% endif %}
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+            {% if e.owner or e.purpose %}
+            <div style="font-size:13px;color:var(--text-secondary);">
+                {% if e.owner %}<div>Owner: {{ e.owner }}</div>{% endif %}
+                {% if e.purpose %}<div>{{ e.purpose }}</div>{% endif %}
+            </div>
+            {% endif %}
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+                <div><span style="color:var(--text-secondary);">OCP</span><br>{{ e.env.ocp_version or '—' }}</div>
+                <div><span style="color:var(--text-secondary);">Type</span><br>{{ e.env.cluster_type or '—' }}</div>
+                <div><span style="color:var(--text-secondary);">Lab</span><br>{{ e.env.lab or '—' }}</div>
+                <div><span style="color:var(--text-secondary);">Bastion</span><br>{{ e.bastion_fqdn or e.env.bastion or '—' }}</div>
+            </div>
+
+            {% if e.phases %}
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                {% for p in e.phases %}
+                <span style="font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);color:{% if p.complete %}#34d399{% else %}var(--text-secondary){% endif %};">
+                    {{ p.name }} {{ p.filled }}/{{ p.total }}
+                </span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if e.journey_next and e.journey_next.label %}
+            <div style="font-size:13px;">
+                <span style="color:var(--text-secondary);">Next:</span>
+                {% if e.journey_next.url %}
+                <a href="{{ e.journey_next.url }}" target="_blank" rel="noopener">{{ e.journey_next.label }}</a>
+                {% else %}
+                {{ e.journey_next.label }}
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+                <a class="btn btn-secondary" href="{{ url_for('dashboard.lab_entity_detail', cloud_name=e.cloud_name) }}">View topology</a>
+                {% if e.am_card_url %}
+                <a class="btn btn-secondary" href="{{ e.am_card_url }}" target="_blank" rel="noopener">Open in AM</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

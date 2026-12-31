@@ -114,6 +114,7 @@
                 {% if current_user.is_authenticated and current_user.is_operator %}
                 <a href="/operators" {% if active_page == 'operators' %}class="active"{% endif %}>OCP Deployer</a>
                 {% endif %}
+                <a href="/lab-entities" {% if active_page == 'lab-entities' %}class="active"{% endif %}>Lab Entities</a>
                 <a href="/settings" {% if active_page == 'settings' %}class="active"{% endif %}>Settings</a>
                 <a href="/perf-reports/" {% if active_page == 'perf-reports' %}class="active"{% endif %}>Perf Reports</a>
                 {% if current_user.is_authenticated and current_user.is_admin %}

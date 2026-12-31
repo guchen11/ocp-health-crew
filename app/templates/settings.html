@@ -24,6 +24,10 @@
                 <span class="sidebar-icon">🤖</span>
                 AI Configuration
             </a>
+            <a href="#agent-manager" class="sidebar-item">
+                <span class="sidebar-icon">🧭</span>
+                Lab Entities (AM)
+            </a>
             <a href="#cnv" class="sidebar-item">
                 <span class="sidebar-icon">🔥</span>
                 CNV Scenarios
@@ -258,6 +262,48 @@
                                 value="{{ ai_config.url }}"
                                 placeholder="e.g., http://localhost:11434"
                                 style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent Manager / Lab Entities -->
+            <div class="card" id="agent-manager">
+                <div class="card-header">
+                    Lab Entities (Agent Manager)
+                </div>
+                <div class="card-body">
+                    <p style="color:var(--text-secondary);margin-bottom:20px;">
+                        HealthCrew reads lab entities from Agent Manager and launches Topology Report
+                        on free EnMaaS. Keep the local AM URL on this VM so outskirts traffic is untouched.
+                    </p>
+                    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:24px;">
+                        <div class="setting-group">
+                            <label style="display:block;font-weight:600;margin-bottom:8px;color:var(--text);">
+                                Agent Manager URL (server-side)
+                            </label>
+                            <input type="text" name="am_url" id="am_url"
+                                value="{{ am_config.url }}"
+                                placeholder="http://127.0.0.1:8080"
+                                style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;">
+                        </div>
+                        <div class="setting-group">
+                            <label style="display:block;font-weight:600;margin-bottom:8px;color:var(--text);">
+                                Agent Manager public URL (browser links)
+                            </label>
+                            <input type="text" name="am_public_url" id="am_public_url"
+                                value="{{ am_config.public_url }}"
+                                placeholder="http://10.46.254.144:8080"
+                                style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;">
+                        </div>
+                        <div class="setting-group" style="grid-column:1 / -1;">
+                            <label style="display:block;font-weight:600;margin-bottom:8px;color:var(--text);">
+                                Default free EnMaaS model
+                            </label>
+                            <input type="text" name="am_default_model" id="am_default_model"
+                                value="{{ am_config.default_model }}"
+                                placeholder="enmaas/rits/zai-org/glm-5-3"
+                                style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:monospace;">
                         </div>
                     </div>
                 </div>
