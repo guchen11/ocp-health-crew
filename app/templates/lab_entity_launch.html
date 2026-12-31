@@ -13,36 +13,38 @@
 {% endblock %}
 
 {% block content %}
-<div class="le-wrap">
-    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; All lab entities</a>
+<div class="le-am">
+<div class="le-shell">
+    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; Lab Entities</a>
 
-    <div class="le-hero">
-        <div>
-            <h1>Agent launched</h1>
-            <p>Agent Manager is running the Topology Report. When it saves a cloud-named report, the entity card updates here.</p>
-        </div>
+    <div class="le-header">
+        <h1>Agent launched</h1>
     </div>
+    <p class="le-subtitle">
+        Agent Manager is running the Topology Report. When it saves a cloud-named report, the entity card updates here.
+    </p>
 
     <section class="le-panel">
         <div class="le-panel-head">Session</div>
-        <div class="le-panel-body le-launch">
+        <div class="le-panel-body" style="display:grid;gap:14px;">
             <div class="le-launch-status">
                 <span class="le-launch-dot" aria-hidden="true"></span>
                 <div>
-                    <div style="font-weight:700;margin-bottom:4px;">{{ result.name }}</div>
-                    <div style="font-size:13px;color:var(--text-secondary);">
-                        Status: <strong>{{ result.status }}</strong>
+                    <div style="font-weight:700;margin-bottom:4px;color:var(--am-text);">{{ result.name }}</div>
+                    <div style="font-size:13px;color:var(--am-text-2);">
+                        Status: <strong style="color:var(--am-text);">{{ result.status }}</strong>
                         · Model: <code>{{ result.model }}</code>
                     </div>
                 </div>
             </div>
-            <div class="le-actions">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 {% if result.session_url %}
-                <a class="btn btn-primary" href="{{ result.session_url }}" target="_blank" rel="noopener">Open agent session</a>
+                <a class="le-btn le-btn-primary" href="{{ result.session_url }}" target="_blank" rel="noopener">Open agent session</a>
                 {% endif %}
-                <a class="btn" href="{{ url_for('dashboard.lab_entities_list') }}">Back to Lab Entities</a>
+                <a class="le-btn" href="{{ url_for('dashboard.lab_entities_list') }}">Back to Lab Entities</a>
             </div>
         </div>
     </section>
+</div>
 </div>
 {% endblock %}

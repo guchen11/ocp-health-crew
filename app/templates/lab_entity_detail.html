@@ -13,44 +13,46 @@
 {% endblock %}
 
 {% block content %}
-<div class="le-wrap">
-    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; All lab entities</a>
+<div class="le-am">
+<div class="le-shell">
+    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; Lab Entities</a>
 
     {% if error %}
-    <div class="le-alert le-alert-error">
-        <strong>Could not load entity</strong>
-        <p>{{ error }}</p>
-    </div>
+    <div class="le-alert le-alert-error"><strong>Could not load entity</strong>{{ error }}</div>
     {% elif not entity %}
     <div class="le-empty">
-        <div class="le-empty-icon">?</div>
         <h2>Entity not found</h2>
-        <p>No lab entity named <code>{{ cloud_name }}</code> in Agent Manager.</p>
-        <a class="btn" href="{{ url_for('dashboard.lab_entities_list') }}">Back to list</a>
+        <p>No lab entity named <code>{{ cloud_name }}</code>.</p>
+        <a class="le-btn" href="{{ url_for('dashboard.lab_entities_list') }}">Back to list</a>
     </div>
     {% else %}
     {% set pct = ((entity.completeness / entity.total * 100)|int) if entity.total else 0 %}
-    <div class="le-hero">
+    {% set journey = entity.journey or {} %}
+
+    <div class="le-header">
         <div>
-            <h1>{{ entity.cloud_name }}</h1>
-            <p>
-                Completeness {{ entity.completeness }}/{{ entity.total }}
-                {% if entity.is_ready %} · Ready{% endif %}
-                {% if entity.owner %} · {{ entity.owner }}{% endif %}
+            <h1>
+                {{ entity.cloud_name }}
+                {% if entity.env.lab %}<span class="le-lab-type">({{ entity.env.lab }})</span>{% endif %}
+                <span class="le-progress-pill{% if entity.is_ready %} is-full{% endif %}">{{ entity.completeness }}/{{ entity.total }}</span>
+            </h1>
+            <p class="le-subtitle" style="margin:8px 0 0;">
+                {% if entity.owner %}{{ entity.owner }}{% else %}Unassigned{% endif %}
                 {% if entity.purpose %} · {{ entity.purpose }}{% endif %}
             </p>
-            <div class="le-progress{% if entity.is_ready %} is-ready{% endif %}" style="margin-top:12px;max-width:320px;">
-                <span style="width: {{ pct }}%;"></span>
-            </div>
         </div>
-        <div class="le-hero-actions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
             {% if current_user.is_authenticated and current_user.is_operator %}
-            <a href="{{ url_for('dashboard.lab_entity_build') }}" class="btn btn-primary">Refresh topology</a>
+            <a href="{{ url_for('dashboard.lab_entity_build') }}" class="le-btn le-btn-primary">Refresh topology</a>
             {% endif %}
             {% if entity.am_card_url %}
-            <a href="{{ entity.am_card_url }}" class="btn" target="_blank" rel="noopener">Open in Agent Manager</a>
+            <a href="{{ entity.am_card_url }}" class="le-btn" target="_blank" rel="noopener">Open in Agent Manager</a>
             {% endif %}
         </div>
+    </div>
+
+    <div class="le-progress-bar" style="max-width:420px;margin-bottom:20px;">
+        <div class="le-progress-fill" style="width:{{ pct }}%"></div>
     </div>
 
     <section class="le-panel">
@@ -76,32 +78,62 @@
         </div>
     </section>
 
-    {% if entity.phases %}
+    {% if journey.stages %}
     <section class="le-panel">
-        <div class="le-panel-head">Phases</div>
+        <div class="le-panel-head">Lab Journey</div>
         <div class="le-panel-body">
-            <div class="le-phases">
-                {% for p in entity.phases %}
-                <span class="le-phase{% if p.complete %} is-done{% endif %}">
-                    {{ p.name }}: {{ p.filled }}/{{ p.total }}{% if p.complete %} ✓{% endif %}
-                </span>
-                {% endfor %}
+            <div class="le-journey" style="margin:0;">
+                <ol class="le-journey-stages">
+                    {% for stage in journey.stages %}
+                    {% set st = stage.status or 'not_started' %}
+                    <li class="le-journey-stage le-journey-{{ st }}{% if stage.current %} le-journey-current{% endif %}">
+                        {% if stage.url %}
+                        <a href="{{ stage.url }}" class="le-journey-chip" target="_blank" rel="noopener">
+                        {% else %}
+                        <span class="le-journey-chip">
+                        {% endif %}
+                            <span class="le-journey-icon">
+                                {% if st == 'done' %}✓{% elif stage.current %}▶{% else %}{{ stage.index }}{% endif %}
+                            </span>
+                            <span class="le-journey-text">
+                                <span class="le-journey-label">{{ stage.label }}</span>
+                                <span class="le-journey-state">
+                                    {% if st == 'done' %}Done{% elif stage.current %}{% if st == 'in_progress' %}In progress{% else %}Next{% endif %}{% else %}Todo{% endif %}
+                                </span>
+                            </span>
+                        {% if stage.url %}</a>{% else %}</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% if journey.next_action %}
+                <div class="le-journey-cta">
+                    <span class="le-journey-cta-label">Next step</span>
+                    <span class="le-journey-cta-action">{{ journey.next_action }}</span>
+                    {% if journey.next_url %}
+                    <a class="le-btn le-btn-warn le-btn-sm" href="{{ journey.next_url }}" target="_blank" rel="noopener">
+                        Open {{ journey.next_stage_label or 'next' }}
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
             </div>
         </div>
     </section>
     {% endif %}
 
-    {% if entity.journey_next and entity.journey_next.label %}
+    {% if entity.phases %}
     <section class="le-panel">
-        <div class="le-panel-head">Journey</div>
+        <div class="le-panel-head">Phases</div>
         <div class="le-panel-body">
-            <div class="le-next">
-                <span class="label">Next step</span>
-                {% if entity.journey_next.url %}
-                <a href="{{ entity.journey_next.url }}" target="_blank" rel="noopener">{{ entity.journey_next.label }}</a>
-                {% else %}
-                {{ entity.journey_next.label }}
-                {% endif %}
+            <div class="le-phases" style="margin:0;">
+                {% for p in entity.phases %}
+                <div class="le-phase">
+                    <div class="le-phase-header">
+                        <span>{% if p.complete %}<span style="color:var(--am-success);">✓ </span>{% endif %}{{ p.name }}</span>
+                        <span class="le-phase-counter{% if p.complete %} is-done{% endif %}">{{ p.filled }}/{{ p.total }}</span>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
         </div>
     </section>
@@ -112,9 +144,7 @@
         <div class="le-panel-head">Key documents</div>
         <div class="le-panel-body" style="display:flex;flex-wrap:wrap;gap:8px;">
             {% for doc in entity.key_docs %}
-            <a class="le-doc-chip" href="{{ doc.html_url or doc.view_url }}" target="_blank" rel="noopener">
-                {{ doc.report_type }}
-            </a>
+            <a class="le-doc-chip" href="{{ doc.html_url or doc.view_url }}" target="_blank" rel="noopener">{{ doc.report_type }}</a>
             {% endfor %}
         </div>
     </section>
@@ -124,12 +154,12 @@
         <div class="le-panel-head">
             <span>Topology report</span>
             {% if report and report.html_url %}
-            <a href="{{ report.html_url }}" target="_blank" rel="noopener" style="font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;">Open HTML in AM</a>
+            <a href="{{ report.html_url }}" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-weight:600;">Open HTML in AM</a>
             {% endif %}
         </div>
         <div class="le-panel-body">
             {% if not report %}
-            <p style="margin:0;color:var(--text-secondary);">No topology report saved for this entity yet.</p>
+            <p style="margin:0;color:var(--am-muted);">No topology report saved for this entity yet.</p>
             {% elif report.read_error %}
             <div class="le-alert le-alert-error" style="margin:0;">{{ report.read_error }}</div>
             {% else %}
@@ -138,5 +168,6 @@
         </div>
     </section>
     {% endif %}
+</div>
 </div>
 {% endblock %}

@@ -18,9 +18,16 @@ from app.services.agent_manager_client import (
 
 def _enrich_entities(entities: list[dict]) -> list[dict]:
     for entity in entities:
-        journey = entity.get("journey_next") or {}
-        journey["url"] = absolute_am_url(journey.get("url"))
-        entity["journey_next"] = journey
+        journey_next = entity.get("journey_next") or {}
+        journey_next["url"] = absolute_am_url(journey_next.get("url"))
+        entity["journey_next"] = journey_next
+
+        journey = entity.get("journey") or {}
+        journey["next_url"] = absolute_am_url(journey.get("next_url"))
+        for stage in journey.get("stages") or []:
+            stage["url"] = absolute_am_url(stage.get("url"))
+        entity["journey"] = journey
+
         entity["am_card_url"] = absolute_am_url(entity.get("am_card_url"))
         for doc in entity.get("key_docs") or []:
             doc["view_url"] = absolute_am_url(doc.get("view_url"))

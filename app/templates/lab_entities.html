@@ -11,115 +11,159 @@
 {% endblock %}
 
 {% block content %}
-<div class="le-wrap">
-    <div class="le-hero">
-        <div>
-            <h1>Lab Entities</h1>
-            <p>
-                Live lab topology from Agent Manager. Build creates or refreshes a cloud entity
-                by launching Topology Report on free EnMaaS.
-            </p>
-        </div>
-        <div class="le-hero-actions">
-            {% if current_user.is_authenticated and current_user.is_operator %}
-            <a href="{{ url_for('dashboard.lab_entity_build') }}" class="btn btn-primary">Build lab entity</a>
-            {% endif %}
-        </div>
+<div class="le-am">
+<div class="le-shell">
+    <div class="le-header">
+        <h1>Lab Entities <span class="le-count">{{ entities|length }} cloud{{ 's' if entities|length != 1 }}</span></h1>
+        {% if current_user.is_authenticated and current_user.is_operator %}
+        <a href="{{ url_for('dashboard.lab_entity_build') }}" class="le-btn le-btn-primary">Build lab entity</a>
+        {% endif %}
+    </div>
+    <p class="le-subtitle">Cloud allocation entities from Agent Manager. Each card shows discovered cluster state, journey, and reports.</p>
+
+    <div class="le-legend">
+        <span class="le-legend-item"><span style="color:var(--am-success);">✓</span> phase complete</span>
+        <span class="le-legend-item"><span style="color:var(--am-warning);">▶</span> next journey step</span>
+        <span class="le-legend-item"><span style="color:var(--am-muted);">○</span> remaining work</span>
+        <span class="le-legend-item">Data live from Agent Manager · free EnMaaS build</span>
     </div>
 
     {% if error %}
     <div class="le-alert le-alert-error">
         <strong>Could not reach Agent Manager</strong>
-        <p>{{ error }}</p>
-        <p>Configured AM URL: <code>{{ am.url }}</code></p>
+        {{ error }}
+        <div style="margin-top:6px;">Configured AM URL: <code>{{ am.url }}</code></div>
     </div>
     {% elif not entities %}
     <div class="le-empty">
-        <div class="le-empty-icon">L</div>
-        <h2>No lab entities yet</h2>
-        <p>Build one here, or create a Topology Report in Agent Manager.</p>
+        <h2>No cloud allocations found</h2>
+        <p>Build a Topology Report here, or create one in Agent Manager.</p>
         {% if current_user.is_authenticated and current_user.is_operator %}
-        <a href="{{ url_for('dashboard.lab_entity_build') }}" class="btn btn-primary">Build lab entity</a>
+        <a href="{{ url_for('dashboard.lab_entity_build') }}" class="le-btn le-btn-primary">Build lab entity</a>
         {% endif %}
     </div>
     {% else %}
     <div class="le-grid">
         {% for e in entities %}
         {% set pct = ((e.completeness / e.total * 100)|int) if e.total else 0 %}
-        <article class="le-card">
-            <div class="le-card-top">
+        {% set journey = e.journey or {} %}
+        <article class="le-card{% if e.is_ready %} le-card-complete{% endif %}">
+            <div class="le-card-header">
                 <div>
-                    <a class="le-cloud" href="{{ url_for('dashboard.lab_entity_detail', cloud_name=e.cloud_name) }}">
-                        {{ e.cloud_name }}
-                    </a>
-                    <div class="le-meta-line">
-                        {% if e.owner %}{{ e.owner }}{% else %}Unassigned{% endif %}
-                        {% if e.purpose %} · {{ e.purpose }}{% endif %}
-                    </div>
+                    <h3 class="le-cloud-name">
+                        <a href="{{ url_for('dashboard.lab_entity_detail', cloud_name=e.cloud_name) }}">{{ e.cloud_name }}</a>
+                        {% if e.env.lab %}<span class="le-lab-type">({{ e.env.lab }})</span>{% endif %}
+                    </h3>
+                    {% if e.owner %}<span class="le-owner">{{ e.owner }}{% if e.purpose %} · {{ e.purpose }}{% endif %}</span>{% endif %}
                 </div>
-                {% if e.is_ready %}
-                <span class="le-badge le-badge-ready">Ready</span>
-                {% else %}
-                <span class="le-badge le-badge-progress">{{ e.completeness }}/{{ e.total }}</span>
+                <span class="le-progress-pill{% if e.is_ready %} is-full{% endif %}">{{ e.completeness }}/{{ e.total }}</span>
+            </div>
+
+            <div class="le-progress-bar"><div class="le-progress-fill" style="width:{{ pct }}%"></div></div>
+
+            {% if journey.stages %}
+            <div class="le-journey">
+                <div class="le-journey-header">
+                    <span class="le-journey-title">Lab Journey{% if journey.is_custom %} (custom){% endif %}</span>
+                </div>
+                <ol class="le-journey-stages">
+                    {% for stage in journey.stages %}
+                    {% set st = stage.status or 'not_started' %}
+                    <li class="le-journey-stage le-journey-{{ st }}{% if stage.current %} le-journey-current{% endif %}">
+                        {% if stage.url %}
+                        <a href="{{ stage.url }}" class="le-journey-chip" target="_blank" rel="noopener" title="{{ stage.pipeline_name or '' }}">
+                        {% else %}
+                        <span class="le-journey-chip" title="{{ stage.pipeline_name or '' }}">
+                        {% endif %}
+                            <span class="le-journey-icon">
+                                {% if st == 'done' %}✓{% elif stage.current %}▶{% else %}{{ stage.index }}{% endif %}
+                            </span>
+                            <span class="le-journey-text">
+                                <span class="le-journey-label">{{ stage.label }}</span>
+                                <span class="le-journey-state">
+                                    {% if st == 'done' %}Done{% elif stage.current %}{% if st == 'in_progress' %}In progress{% else %}Next{% endif %}{% else %}Todo{% endif %}
+                                </span>
+                            </span>
+                        {% if stage.url %}</a>{% else %}</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% if journey.next_action %}
+                <div class="le-journey-cta">
+                    <span class="le-journey-cta-label">Next step</span>
+                    <span class="le-journey-cta-action">{{ journey.next_action }}</span>
+                    {% if journey.show_open_next and journey.next_url %}
+                    <a class="le-btn le-btn-warn le-btn-sm" href="{{ journey.next_url }}" target="_blank" rel="noopener">
+                        Open {{ journey.next_stage_label or 'next' }}
+                    </a>
+                    {% endif %}
+                </div>
                 {% endif %}
             </div>
-            <div class="le-card-body">
-                <div class="le-progress{% if e.is_ready %} is-ready{% endif %}" title="{{ e.completeness }}/{{ e.total }} required docs">
-                    <span style="width: {{ pct }}%;"></span>
-                </div>
+            {% endif %}
 
-                <div class="le-kv">
-                    <div class="le-kv-item">
-                        <span class="label">OCP</span>
-                        <span class="value">{{ e.env.ocp_version or '—' }}</span>
-                    </div>
-                    <div class="le-kv-item">
-                        <span class="label">Type</span>
-                        <span class="value">{{ e.env.cluster_type or '—' }}</span>
-                    </div>
-                    <div class="le-kv-item">
-                        <span class="label">Lab</span>
-                        <span class="value">{{ e.env.lab or '—' }}</span>
-                    </div>
-                    <div class="le-kv-item">
-                        <span class="label">Bastion</span>
-                        <span class="value" title="{{ e.bastion_fqdn or e.env.bastion or '' }}">
-                            {{ e.bastion_fqdn or e.env.bastion or '—' }}
-                        </span>
-                    </div>
-                </div>
+            <div class="le-env">
+                {% if e.env.ocp_version %}
+                <div class="le-env-item"><span class="le-env-label">OCP</span><span class="le-env-value">{{ e.env.ocp_version }}</span></div>
+                {% endif %}
+                {% if e.env.cluster_type %}
+                <div class="le-env-item"><span class="le-env-label">Type</span><span class="le-env-value">{{ e.env.cluster_type }}</span></div>
+                {% endif %}
+                {% if e.env.lab %}
+                <div class="le-env-item"><span class="le-env-label">Lab</span><span class="le-env-value">{{ e.env.lab }}</span></div>
+                {% endif %}
+            </div>
 
-                {% if e.phases %}
-                <div class="le-phases">
-                    {% for p in e.phases %}
-                    <span class="le-phase{% if p.complete %} is-done{% endif %}">
-                        {{ p.name }} {{ p.filled }}/{{ p.total }}
-                    </span>
-                    {% endfor %}
+            {% if e.bastion_fqdn or e.console_url or e.has_kubeadmin %}
+            <div class="le-access">
+                {% if e.bastion_fqdn %}
+                <div class="le-access-item">
+                    <span class="le-access-label">Bastion</span>
+                    <span class="le-access-value">{{ e.bastion_fqdn }}</span>
                 </div>
                 {% endif %}
-
-                {% if e.journey_next and e.journey_next.label %}
-                <div class="le-next">
-                    <span class="label">Next step</span>
-                    {% if e.journey_next.url %}
-                    <a href="{{ e.journey_next.url }}" target="_blank" rel="noopener">{{ e.journey_next.label }}</a>
-                    {% else %}
-                    {{ e.journey_next.label }}
-                    {% endif %}
+                {% if e.console_url %}
+                <div class="le-access-item">
+                    <span class="le-access-label">Console</span>
+                    <a class="le-btn le-btn-sm" href="{{ e.console_url }}" target="_blank" rel="noopener">Open</a>
+                    <span class="le-access-url">{{ e.console_url | truncate(34, True) }}</span>
                 </div>
                 {% endif %}
+                {% if e.has_kubeadmin %}
+                <div class="le-access-item">
+                    <span class="le-access-label">kubeadmin</span>
+                    <span class="le-access-value">present</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
 
-                <div class="le-actions">
-                    <a class="btn btn-primary" href="{{ url_for('dashboard.lab_entity_detail', cloud_name=e.cloud_name) }}">View topology</a>
+            {% if e.phases %}
+            <div class="le-phases">
+                {% for p in e.phases %}
+                <div class="le-phase">
+                    <div class="le-phase-header">
+                        <span>{% if p.complete %}<span style="color:var(--am-success);">✓ </span>{% endif %}{{ p.name }}</span>
+                        <span class="le-phase-counter{% if p.complete %} is-done{% endif %}">{{ p.filled }}/{{ p.total }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="le-card-footer">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <a class="le-btn le-btn-primary le-btn-sm" href="{{ url_for('dashboard.lab_entity_detail', cloud_name=e.cloud_name) }}">View topology</a>
                     {% if e.am_card_url %}
-                    <a class="btn" href="{{ e.am_card_url }}" target="_blank" rel="noopener">Open in AM</a>
+                    <a class="le-btn le-btn-sm" href="{{ e.am_card_url }}" target="_blank" rel="noopener">Open in AM</a>
                     {% endif %}
+                    {% if e.is_ready %}<span class="le-ready-badge">Ready</span>{% endif %}
                 </div>
             </div>
         </article>
         {% endfor %}
     </div>
     {% endif %}
+</div>
 </div>
 {% endblock %}

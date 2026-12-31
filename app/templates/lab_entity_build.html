@@ -13,18 +13,17 @@
 {% endblock %}
 
 {% block content %}
-<div class="le-wrap">
-    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; All lab entities</a>
+<div class="le-am">
+<div class="le-shell">
+    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; Lab Entities</a>
 
-    <div class="le-hero">
-        <div>
-            <h1>Build lab entity</h1>
-            <p>
-                Launches Agent Manager <strong>Lab Host Topology Report</strong> on free EnMaaS (OpenCode).
-                Creates or refreshes the cloud entity after the report is saved.
-            </p>
-        </div>
+    <div class="le-header">
+        <h1>Build lab entity</h1>
     </div>
+    <p class="le-subtitle">
+        Launches Agent Manager <strong>Lab Host Topology Report</strong> on free EnMaaS (OpenCode).
+        Same flow as building a lab entity in Agent Manager.
+    </p>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
@@ -39,36 +38,35 @@
         <div class="le-panel-body">
             <form method="POST" action="{{ url_for('dashboard.lab_entity_build') }}">
                 <div class="le-form-grid">
-                    <div class="form-group" style="margin:0;">
-                        <label class="form-label" for="allocation_source">Allocation source</label>
-                        <textarea class="form-input" id="allocation_source" name="allocation_source" required rows="5"
-                            placeholder="Existing lab entity path, QUADS email PDF path, or host list"
-                            style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">{{ form.allocation_source }}</textarea>
+                    <div>
+                        <label class="le-label" for="allocation_source">Allocation source</label>
+                        <textarea class="le-textarea" id="allocation_source" name="allocation_source" required
+                            placeholder="Existing lab entity path, QUADS email PDF path, or host list">{{ form.allocation_source }}</textarea>
                         <span class="le-hint">Same input as Agent Manager Topology Report.</span>
                     </div>
 
                     <div class="le-form-row">
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" for="cluster_state">Cluster state</label>
-                            <select class="form-input" id="cluster_state" name="cluster_state">
+                        <div>
+                            <label class="le-label" for="cluster_state">Cluster state</label>
+                            <select class="le-select" id="cluster_state" name="cluster_state">
                                 <option value="pre-deploy" {% if form.cluster_state == 'pre-deploy' %}selected{% endif %}>pre-deploy</option>
                                 <option value="post-deploy" {% if form.cluster_state == 'post-deploy' %}selected{% endif %}>post-deploy</option>
                             </select>
                         </div>
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" for="ssh_user">SSH user</label>
-                            <input class="form-input" type="text" id="ssh_user" name="ssh_user" value="{{ form.ssh_user }}">
+                        <div>
+                            <label class="le-label" for="ssh_user">SSH user</label>
+                            <input class="le-input" type="text" id="ssh_user" name="ssh_user" value="{{ form.ssh_user }}">
                         </div>
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" for="ssh_password">SSH password</label>
-                            <input class="form-input" type="password" id="ssh_password" name="ssh_password" value="{{ form.ssh_password }}">
+                        <div>
+                            <label class="le-label" for="ssh_password">SSH password</label>
+                            <input class="le-input" type="password" id="ssh_password" name="ssh_password" value="{{ form.ssh_password }}">
                         </div>
                     </div>
 
                     <div class="le-form-row">
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" for="model">Free EnMaaS model</label>
-                            <select class="form-input" id="model" name="model">
+                        <div>
+                            <label class="le-label" for="model">Free EnMaaS model</label>
+                            <select class="le-select" id="model" name="model">
                                 {% for m in enmaas_models %}
                                 <option value="{{ m.id }}" {% if form.model == m.id %}selected{% endif %}>
                                     {{ m.title }} · {{ m.badge }}
@@ -76,24 +74,25 @@
                                 {% endfor %}
                             </select>
                         </div>
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" for="session_name">Session name (optional)</label>
-                            <input class="form-input" type="text" id="session_name" name="session_name"
+                        <div>
+                            <label class="le-label" for="session_name">Session name (optional)</label>
+                            <input class="le-input" type="text" id="session_name" name="session_name"
                                 value="{{ form.session_name }}" placeholder="Topology Report - cloudXX">
                         </div>
-                        <div class="form-group" style="margin:0;">
-                            <label class="form-label" for="email_to">Email report to (optional)</label>
-                            <input class="form-input" type="text" id="email_to" name="email_to" value="{{ form.email_to }}">
+                        <div>
+                            <label class="le-label" for="email_to">Email report to (optional)</label>
+                            <input class="le-input" type="text" id="email_to" name="email_to" value="{{ form.email_to }}">
                         </div>
                     </div>
 
-                    <div class="le-actions">
-                        <button type="submit" class="btn btn-primary btn-lg">Launch on Agent Manager</button>
-                        <span class="le-hint" style="margin:0;align-self:center;">AM: {{ am.url }}</span>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                        <button type="submit" class="le-btn le-btn-primary">Launch on Agent Manager</button>
+                        <span class="le-hint" style="margin:0;">AM: {{ am.url }}</span>
                     </div>
                 </div>
             </form>
         </div>
     </section>
+</div>
 </div>
 {% endblock %}
