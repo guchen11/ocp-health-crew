@@ -1,0 +1,441 @@
+/* Lab Entities - HealthCrew bridge to Agent Manager */
+
+.le-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 28px 40px;
+}
+
+.le-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding: 20px 22px;
+    border-radius: 14px;
+    background:
+        linear-gradient(135deg, rgba(26, 35, 126, 0.08) 0%, rgba(0, 102, 204, 0.06) 55%, rgba(255, 255, 255, 0.9) 100%),
+        var(--bg-card);
+    border: 1px solid var(--border);
+}
+
+.le-hero h1 {
+    margin: 0 0 6px 0;
+    font-size: 26px;
+    letter-spacing: -0.3px;
+}
+
+.le-hero p {
+    margin: 0;
+    color: var(--text-secondary);
+    max-width: 620px;
+    line-height: 1.45;
+}
+
+.le-hero-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.le-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.le-back:hover {
+    color: var(--accent);
+}
+
+.le-alert {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+}
+
+.le-alert-error {
+    border-color: #f1aeb5;
+    background: var(--error-light);
+}
+
+.le-alert strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.le-alert p {
+    margin: 4px 0 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.le-empty {
+    text-align: center;
+    padding: 48px 24px;
+    border-radius: 14px;
+    border: 1px dashed var(--border);
+    background: var(--bg-card);
+}
+
+.le-empty-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.le-empty h2 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+}
+
+.le-empty p {
+    margin: 0 0 16px 0;
+    color: var(--text-secondary);
+}
+
+.le-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+}
+
+.le-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.le-card:hover {
+    border-color: #9ec5fe;
+    box-shadow: 0 8px 24px rgba(26, 35, 126, 0.08);
+    transform: translateY(-1px);
+}
+
+.le-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border-light);
+    background: linear-gradient(180deg, var(--bg-tertiary) 0%, var(--bg-card) 100%);
+}
+
+.le-cloud {
+    font-size: 18px;
+    font-weight: 750;
+    color: var(--text-primary);
+    text-decoration: none;
+    letter-spacing: -0.2px;
+}
+
+.le-cloud:hover {
+    color: var(--accent);
+}
+
+.le-meta-line {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.le-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.le-badge-ready {
+    background: var(--success-light);
+    color: #1e7e34;
+}
+
+.le-badge-progress {
+    background: var(--warning-light);
+    color: #856404;
+}
+
+.le-card-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.le-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-tertiary);
+    overflow: hidden;
+}
+
+.le-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #3949ab, var(--accent));
+}
+
+.le-progress.is-ready > span {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.le-kv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.le-kv-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-light);
+    min-width: 0;
+}
+
+.le-kv-item .label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.le-kv-item .value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.le-phases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.le-phase {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+}
+
+.le-phase.is-done {
+    border-color: #c3e6cb;
+    background: var(--success-light);
+    color: #1e7e34;
+}
+
+.le-next {
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--accent-light);
+    border: 1px solid #cfe2ff;
+}
+
+.le-next .label {
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.le-next a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.le-next a:hover {
+    text-decoration: underline;
+}
+
+.le-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.le-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.le-panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-tertiary);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.le-panel-body {
+    padding: 16px;
+}
+
+.le-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.le-stat {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-tertiary);
+}
+
+.le-stat .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+}
+
+.le-stat .value {
+    font-size: 14px;
+    font-weight: 650;
+    word-break: break-word;
+}
+
+.le-doc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 560;
+}
+
+.le-doc-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.le-report {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12.5px;
+    line-height: 1.5;
+    max-height: 70vh;
+    overflow: auto;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px;
+    border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.le-form-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.le-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.le-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.le-launch {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.le-launch-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--accent-light);
+    border: 1px solid #cfe2ff;
+}
+
+.le-launch-dot {
+    width: 12px;
+    height: 12px;
+    margin-top: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    animation: le-pulse 1.4s infinite;
+}
+
+@keyframes le-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+@media (max-width: 700px) {
+    .le-wrap { padding: 16px; }
+    .le-hero { padding: 16px; }
+    .le-kv { grid-template-columns: 1fr; }
+}

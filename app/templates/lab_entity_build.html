@@ -1,91 +1,99 @@
 {% extends "base.html" %}
 {% block title %}Build Lab Entity - CNV HealthCrew AI{% endblock %}
 
+{% block breadcrumb %}
+<span>›</span>
+<a href="{{ url_for('dashboard.lab_entities_list') }}">Lab Entities</a>
+<span>›</span>
+<span>Build</span>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lab-entities.css') }}">
+{% endblock %}
+
 {% block content %}
-<div style="margin-bottom:16px;">
-    <a href="{{ url_for('dashboard.lab_entities_list') }}" style="color:var(--text-secondary);text-decoration:none;">&larr; Lab Entities</a>
-</div>
+<div class="le-wrap">
+    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; All lab entities</a>
 
-<div class="page-header" style="margin-bottom:20px;">
-    <h1 style="margin:0 0 8px 0;">Build lab entity</h1>
-    <p style="margin:0;color:var(--text-secondary);">
-        Launches Agent Manager <strong>Lab Host Topology Report</strong> on free EnMaaS (OpenCode).
-        Does not restart services; uses the existing AM runner.
-    </p>
-</div>
-
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-{% for category, message in messages %}
-<div class="card" style="margin-bottom:16px;border-color:{% if category == 'error' %}#f87171{% else %}var(--border){% endif %};">
-    <div class="card-body">{{ message }}</div>
-</div>
-{% endfor %}
-{% endif %}
-{% endwith %}
-
-<div class="card">
-    <div class="card-body">
-        <form method="POST" action="{{ url_for('dashboard.lab_entity_build') }}">
-            <div style="display:grid;gap:16px;">
-                <div>
-                    <label style="display:block;font-weight:600;margin-bottom:6px;">Allocation source</label>
-                    <textarea name="allocation_source" required rows="5"
-                        placeholder="Existing lab entity path, QUADS email PDF path, or host list"
-                        style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-family:monospace;font-size:13px;">{{ form.allocation_source }}</textarea>
-                    <span style="font-size:12px;color:var(--text-secondary);">Same input as Agent Manager Topology Report.</span>
-                </div>
-
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;">
-                    <div>
-                        <label style="display:block;font-weight:600;margin-bottom:6px;">Cluster state</label>
-                        <select name="cluster_state" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);">
-                            <option value="pre-deploy" {% if form.cluster_state == 'pre-deploy' %}selected{% endif %}>pre-deploy</option>
-                            <option value="post-deploy" {% if form.cluster_state == 'post-deploy' %}selected{% endif %}>post-deploy</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label style="display:block;font-weight:600;margin-bottom:6px;">SSH user</label>
-                        <input type="text" name="ssh_user" value="{{ form.ssh_user }}"
-                            style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;">
-                    </div>
-                    <div>
-                        <label style="display:block;font-weight:600;margin-bottom:6px;">SSH password</label>
-                        <input type="password" name="ssh_password" value="{{ form.ssh_password }}"
-                            style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;">
-                    </div>
-                </div>
-
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
-                    <div>
-                        <label style="display:block;font-weight:600;margin-bottom:6px;">Free EnMaaS model</label>
-                        <select name="model" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);">
-                            {% for m in enmaas_models %}
-                            <option value="{{ m.id }}" {% if form.model == m.id %}selected{% endif %}>
-                                {{ m.title }} · {{ m.badge }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div>
-                        <label style="display:block;font-weight:600;margin-bottom:6px;">Session name (optional)</label>
-                        <input type="text" name="session_name" value="{{ form.session_name }}"
-                            placeholder="Topology Report - cloudXX"
-                            style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;">
-                    </div>
-                    <div>
-                        <label style="display:block;font-weight:600;margin-bottom:6px;">Email report to (optional)</label>
-                        <input type="text" name="email_to" value="{{ form.email_to }}"
-                            style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;">
-                    </div>
-                </div>
-
-                <div style="display:flex;gap:10px;align-items:center;">
-                    <button type="submit" class="btn btn-primary">Launch on Agent Manager</button>
-                    <span style="font-size:12px;color:var(--text-secondary);">AM: {{ am.url }}</span>
-                </div>
-            </div>
-        </form>
+    <div class="le-hero">
+        <div>
+            <h1>Build lab entity</h1>
+            <p>
+                Launches Agent Manager <strong>Lab Host Topology Report</strong> on free EnMaaS (OpenCode).
+                Creates or refreshes the cloud entity after the report is saved.
+            </p>
+        </div>
     </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="le-alert{% if category == 'error' %} le-alert-error{% endif %}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <section class="le-panel">
+        <div class="le-panel-head">Topology Report inputs</div>
+        <div class="le-panel-body">
+            <form method="POST" action="{{ url_for('dashboard.lab_entity_build') }}">
+                <div class="le-form-grid">
+                    <div class="form-group" style="margin:0;">
+                        <label class="form-label" for="allocation_source">Allocation source</label>
+                        <textarea class="form-input" id="allocation_source" name="allocation_source" required rows="5"
+                            placeholder="Existing lab entity path, QUADS email PDF path, or host list"
+                            style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;">{{ form.allocation_source }}</textarea>
+                        <span class="le-hint">Same input as Agent Manager Topology Report.</span>
+                    </div>
+
+                    <div class="le-form-row">
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label" for="cluster_state">Cluster state</label>
+                            <select class="form-input" id="cluster_state" name="cluster_state">
+                                <option value="pre-deploy" {% if form.cluster_state == 'pre-deploy' %}selected{% endif %}>pre-deploy</option>
+                                <option value="post-deploy" {% if form.cluster_state == 'post-deploy' %}selected{% endif %}>post-deploy</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label" for="ssh_user">SSH user</label>
+                            <input class="form-input" type="text" id="ssh_user" name="ssh_user" value="{{ form.ssh_user }}">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label" for="ssh_password">SSH password</label>
+                            <input class="form-input" type="password" id="ssh_password" name="ssh_password" value="{{ form.ssh_password }}">
+                        </div>
+                    </div>
+
+                    <div class="le-form-row">
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label" for="model">Free EnMaaS model</label>
+                            <select class="form-input" id="model" name="model">
+                                {% for m in enmaas_models %}
+                                <option value="{{ m.id }}" {% if form.model == m.id %}selected{% endif %}>
+                                    {{ m.title }} · {{ m.badge }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label" for="session_name">Session name (optional)</label>
+                            <input class="form-input" type="text" id="session_name" name="session_name"
+                                value="{{ form.session_name }}" placeholder="Topology Report - cloudXX">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label" for="email_to">Email report to (optional)</label>
+                            <input class="form-input" type="text" id="email_to" name="email_to" value="{{ form.email_to }}">
+                        </div>
+                    </div>
+
+                    <div class="le-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">Launch on Agent Manager</button>
+                        <span class="le-hint" style="margin:0;align-self:center;">AM: {{ am.url }}</span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
 </div>
 {% endblock %}

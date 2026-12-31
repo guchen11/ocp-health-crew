@@ -1,94 +1,142 @@
 {% extends "base.html" %}
 {% block title %}{{ cloud_name }} - Lab Entity - CNV HealthCrew AI{% endblock %}
 
+{% block breadcrumb %}
+<span>›</span>
+<a href="{{ url_for('dashboard.lab_entities_list') }}">Lab Entities</a>
+<span>›</span>
+<span>{{ cloud_name }}</span>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lab-entities.css') }}">
+{% endblock %}
+
 {% block content %}
-<div style="margin-bottom:16px;">
-    <a href="{{ url_for('dashboard.lab_entities_list') }}" style="color:var(--text-secondary);text-decoration:none;">&larr; Lab Entities</a>
-</div>
+<div class="le-wrap">
+    <a class="le-back" href="{{ url_for('dashboard.lab_entities_list') }}">&larr; All lab entities</a>
 
-{% if error %}
-<div class="card" style="border-color:#f87171;margin-bottom:20px;">
-    <div class="card-body">
+    {% if error %}
+    <div class="le-alert le-alert-error">
         <strong>Could not load entity</strong>
-        <p style="margin:8px 0 0 0;color:var(--text-secondary);">{{ error }}</p>
+        <p>{{ error }}</p>
     </div>
-</div>
-{% elif not entity %}
-<div class="card"><div class="card-body">Entity not found: {{ cloud_name }}</div></div>
-{% else %}
-<div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px;">
-    <div>
-        <h1 style="margin:0 0 8px 0;">{{ entity.cloud_name }}</h1>
-        <p style="margin:0;color:var(--text-secondary);">
-            Completeness {{ entity.completeness }}/{{ entity.total }}
-            {% if entity.is_ready %} · Ready{% endif %}
-        </p>
+    {% elif not entity %}
+    <div class="le-empty">
+        <div class="le-empty-icon">?</div>
+        <h2>Entity not found</h2>
+        <p>No lab entity named <code>{{ cloud_name }}</code> in Agent Manager.</p>
+        <a class="btn" href="{{ url_for('dashboard.lab_entities_list') }}">Back to list</a>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        {% if current_user.is_authenticated and current_user.is_operator %}
-        <a href="{{ url_for('dashboard.lab_entity_build') }}" class="btn btn-primary">Refresh topology</a>
-        {% endif %}
-        {% if entity.am_card_url %}
-        <a href="{{ entity.am_card_url }}" class="btn btn-secondary" target="_blank" rel="noopener">Open in Agent Manager</a>
-        {% endif %}
-    </div>
-</div>
-
-<div class="card" style="margin-bottom:20px;">
-    <div class="card-header">Summary</div>
-    <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;font-size:14px;">
-        <div><div style="color:var(--text-secondary);font-size:12px;">Owner</div>{{ entity.owner or '—' }}</div>
-        <div><div style="color:var(--text-secondary);font-size:12px;">Purpose</div>{{ entity.purpose or '—' }}</div>
-        <div><div style="color:var(--text-secondary);font-size:12px;">OCP</div>{{ entity.env.ocp_version or '—' }}</div>
-        <div><div style="color:var(--text-secondary);font-size:12px;">Type</div>{{ entity.env.cluster_type or '—' }}</div>
-        <div><div style="color:var(--text-secondary);font-size:12px;">Lab</div>{{ entity.env.lab or '—' }}</div>
-        <div><div style="color:var(--text-secondary);font-size:12px;">Bastion</div>{{ entity.bastion_fqdn or entity.env.bastion or '—' }}</div>
-        <div><div style="color:var(--text-secondary);font-size:12px;">Console</div>
-            {% if entity.console_url %}
-            <a href="{{ entity.console_url }}" target="_blank" rel="noopener">{{ entity.console_url | truncate(40, True) }}</a>
-            {% else %}—{% endif %}
+    {% else %}
+    {% set pct = ((entity.completeness / entity.total * 100)|int) if entity.total else 0 %}
+    <div class="le-hero">
+        <div>
+            <h1>{{ entity.cloud_name }}</h1>
+            <p>
+                Completeness {{ entity.completeness }}/{{ entity.total }}
+                {% if entity.is_ready %} · Ready{% endif %}
+                {% if entity.owner %} · {{ entity.owner }}{% endif %}
+                {% if entity.purpose %} · {{ entity.purpose }}{% endif %}
+            </p>
+            <div class="le-progress{% if entity.is_ready %} is-ready{% endif %}" style="margin-top:12px;max-width:320px;">
+                <span style="width: {{ pct }}%;"></span>
+            </div>
         </div>
-        <div><div style="color:var(--text-secondary);font-size:12px;">kubeadmin</div>{{ 'present' if entity.has_kubeadmin else '—' }}</div>
+        <div class="le-hero-actions">
+            {% if current_user.is_authenticated and current_user.is_operator %}
+            <a href="{{ url_for('dashboard.lab_entity_build') }}" class="btn btn-primary">Refresh topology</a>
+            {% endif %}
+            {% if entity.am_card_url %}
+            <a href="{{ entity.am_card_url }}" class="btn" target="_blank" rel="noopener">Open in Agent Manager</a>
+            {% endif %}
+        </div>
     </div>
-</div>
 
-{% if entity.phases %}
-<div class="card" style="margin-bottom:20px;">
-    <div class="card-header">Phases</div>
-    <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px;">
-        {% for p in entity.phases %}
-        <span style="font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);">
-            {{ p.name }}: {{ p.filled }}/{{ p.total }}{% if p.complete %} ✓{% endif %}
-        </span>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
+    <section class="le-panel">
+        <div class="le-panel-head">Summary</div>
+        <div class="le-panel-body">
+            <div class="le-stat-grid">
+                <div class="le-stat"><div class="label">Owner</div><div class="value">{{ entity.owner or '—' }}</div></div>
+                <div class="le-stat"><div class="label">Purpose</div><div class="value">{{ entity.purpose or '—' }}</div></div>
+                <div class="le-stat"><div class="label">OCP</div><div class="value">{{ entity.env.ocp_version or '—' }}</div></div>
+                <div class="le-stat"><div class="label">Type</div><div class="value">{{ entity.env.cluster_type or '—' }}</div></div>
+                <div class="le-stat"><div class="label">Lab</div><div class="value">{{ entity.env.lab or '—' }}</div></div>
+                <div class="le-stat"><div class="label">Bastion</div><div class="value">{{ entity.bastion_fqdn or entity.env.bastion or '—' }}</div></div>
+                <div class="le-stat">
+                    <div class="label">Console</div>
+                    <div class="value">
+                        {% if entity.console_url %}
+                        <a href="{{ entity.console_url }}" target="_blank" rel="noopener">{{ entity.console_url | truncate(42, True) }}</a>
+                        {% else %}—{% endif %}
+                    </div>
+                </div>
+                <div class="le-stat"><div class="label">kubeadmin</div><div class="value">{{ 'present' if entity.has_kubeadmin else '—' }}</div></div>
+            </div>
+        </div>
+    </section>
 
-{% if entity.key_docs %}
-<div class="card" style="margin-bottom:20px;">
-    <div class="card-header">Key documents</div>
-    <div class="card-body" style="display:flex;flex-wrap:wrap;gap:8px;">
-        {% for doc in entity.key_docs %}
-        <a class="btn btn-secondary" href="{{ doc.html_url or doc.view_url }}" target="_blank" rel="noopener">
-            {{ doc.report_type }}
-        </a>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
+    {% if entity.phases %}
+    <section class="le-panel">
+        <div class="le-panel-head">Phases</div>
+        <div class="le-panel-body">
+            <div class="le-phases">
+                {% for p in entity.phases %}
+                <span class="le-phase{% if p.complete %} is-done{% endif %}">
+                    {{ p.name }}: {{ p.filled }}/{{ p.total }}{% if p.complete %} ✓{% endif %}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
-<div class="card">
-    <div class="card-header">Topology report (full)</div>
-    <div class="card-body">
-        {% if not report %}
-        <p style="margin:0;color:var(--text-secondary);">No topology report saved for this entity yet.</p>
-        {% elif report.read_error %}
-        <p style="margin:0;color:#f87171;">{{ report.read_error }}</p>
-        {% else %}
-        <pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.45;max-height:70vh;overflow:auto;background:var(--bg);padding:16px;border-radius:8px;border:1px solid var(--border);">{{ report.content }}</pre>
-        {% endif %}
-    </div>
+    {% if entity.journey_next and entity.journey_next.label %}
+    <section class="le-panel">
+        <div class="le-panel-head">Journey</div>
+        <div class="le-panel-body">
+            <div class="le-next">
+                <span class="label">Next step</span>
+                {% if entity.journey_next.url %}
+                <a href="{{ entity.journey_next.url }}" target="_blank" rel="noopener">{{ entity.journey_next.label }}</a>
+                {% else %}
+                {{ entity.journey_next.label }}
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if entity.key_docs %}
+    <section class="le-panel">
+        <div class="le-panel-head">Key documents</div>
+        <div class="le-panel-body" style="display:flex;flex-wrap:wrap;gap:8px;">
+            {% for doc in entity.key_docs %}
+            <a class="le-doc-chip" href="{{ doc.html_url or doc.view_url }}" target="_blank" rel="noopener">
+                {{ doc.report_type }}
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="le-panel">
+        <div class="le-panel-head">
+            <span>Topology report</span>
+            {% if report and report.html_url %}
+            <a href="{{ report.html_url }}" target="_blank" rel="noopener" style="font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;">Open HTML in AM</a>
+            {% endif %}
+        </div>
+        <div class="le-panel-body">
+            {% if not report %}
+            <p style="margin:0;color:var(--text-secondary);">No topology report saved for this entity yet.</p>
+            {% elif report.read_error %}
+            <div class="le-alert le-alert-error" style="margin:0;">{{ report.read_error }}</div>
+            {% else %}
+            <pre class="le-report">{{ report.content }}</pre>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
 </div>
-{% endif %}
 {% endblock %}
